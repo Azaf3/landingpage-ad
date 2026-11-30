@@ -248,14 +248,115 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
 .float-chat[hidden]{display:none}
 
 /* =========================================================
-   10. ANIMAÇÕES
+   10. TEXTURA, HERO CINEMATOGRÁFICO, NOVAS SEÇÕES
    ========================================================= */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.hero-bg{position:absolute;inset:-40px;background-image:var(--capa-bg);background-size:cover;background-position:center 70%;filter:blur(18px) saturate(1.15) brightness(.5);transform:scale(1.1);opacity:0;transition:opacity 1.2s}
+.hero-bg.on{opacity:1}
+.hero-shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 70% at 70% 45%,transparent,rgba(13,11,9,.75) 70%),
+  linear-gradient(180deg,rgba(13,11,9,.55),transparent 30%,transparent 65%,var(--bg))}
+.hero-beam{position:absolute;top:-20%;right:8%;width:46vw;height:140%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,rgba(240,200,115,.10) 48%,rgba(240,200,115,.02) 60%,transparent 70%);
+  transform:rotate(14deg);animation:beam 9s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes beam{from{opacity:.55;transform:rotate(14deg) translateX(-2%)}to{opacity:1;transform:rotate(16deg) translateX(2%)}}
+#poeira{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-grid{z-index:2}
+.hero .ornament{display:flex;align-items:center;gap:.9rem;margin:1.1rem 0 .2rem;color:var(--gold-dark);max-width:420px}
+.hero .ornament::before,.hero .ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dark))}
+.hero .ornament::after{background:linear-gradient(90deg,var(--gold-dark),transparent)}
+.scroll-cue{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--text-3);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;font-family:var(--f-title)}
+.scroll-cue span{width:1px;height:42px;background:linear-gradient(var(--gold),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.book{position:relative}
+.book::before{content:"";position:absolute;inset:8% -12% -6%;background:radial-gradient(ellipse at center,rgba(224,137,46,.35),transparent 65%);filter:blur(30px);z-index:-1;animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.6}to{opacity:1}}
+@media (max-height:860px){.scroll-cue{display:none}}
+@media (max-width:820px){.hero .ornament{margin-inline:auto}.scroll-cue{display:none}.hero-beam{width:90vw;right:-20%}}
+
+/* Manifesto */
+.manifesto{padding:clamp(5rem,11vw,9rem) 0;text-align:center;overflow:hidden;border-top:1px solid var(--line)}
+.manifesto::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 50% 50%,rgba(168,116,31,.12),transparent 70%)}
+.manifesto .cruz{width:22px;height:34px;color:var(--gold-dark);margin:0 auto 2rem}
+.manifesto p{position:relative;font-family:var(--f-display);font-weight:500;font-size:clamp(1.7rem,4.2vw,3.2rem);line-height:1.22;max-width:58rem;margin-inline:auto;color:var(--text)}
+.manifesto p .dim{color:var(--text-3)}
+.manifesto p em{font-style:italic;color:var(--gold-light)}
+.manifesto small{position:relative;display:block;margin-top:2rem;font-family:var(--f-title);font-size:.75rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+
+/* Temas */
+.temas-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap;margin-top:clamp(4rem,8vw,6rem);margin-bottom:2rem}
+.temas-head p{color:var(--text-2);max-width:26rem}
+.temas{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tema{position:relative;padding:1.8rem 1.4rem 1.6rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);transition:background .35s}
+.tema::before{content:"";position:absolute;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),transparent);transition:width .5s var(--ease)}
+.tema:hover{background:var(--bg-3)}
+.tema:hover::before{width:100%}
+.tema .num{font-family:var(--f-title);font-size:.8rem;color:var(--gold-dark);letter-spacing:.15em}
+.tema h3{font-family:var(--f-display);font-weight:600;font-size:1.35rem;line-height:1.2;margin:.7rem 0 .4rem}
+.tema p{font-size:.92rem;color:var(--text-3);line-height:1.5}
+@media (max-width:980px){.temas{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.temas{grid-template-columns:1fr}}
+
+/* Para quem */
+.publico{text-align:center}
+.publico .h2{margin-bottom:.6rem}
+.publico > .wrap > p{color:var(--text-2);max-width:34rem;margin:0 auto 3rem}
+.publico-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;text-align:left}
+.pub{padding:2rem 1.5rem;border-radius:var(--radius);background:linear-gradient(180deg,var(--bg-2),var(--bg));border:1px solid var(--line);transition:transform .3s var(--ease),border-color .3s}
+.pub:hover{transform:translateY(-4px);border-color:var(--gold-dark)}
+.pub svg{width:30px;height:30px;color:var(--gold);margin-bottom:1rem}
+.pub h3{font-family:var(--f-title);font-size:.98rem;font-weight:600;letter-spacing:.04em;margin-bottom:.5rem}
+.pub p{font-size:.94rem;color:var(--text-2)}
+@media (max-width:980px){.publico-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.publico-grid{grid-template-columns:1fr}}
+
+/* Autor: credenciais */
+.creds{display:flex;flex-wrap:wrap;gap:.5rem;margin:-.6rem 0 1.6rem}
+.creds li{list-style:none;font-size:.8rem;letter-spacing:.04em;padding:.35rem .8rem;border:1px solid var(--line);border-radius:99px;color:var(--text-2);background:var(--bg-2)}
+.autor{background:radial-gradient(ellipse 50% 60% at 15% 40%,rgba(224,137,46,.08),transparent 70%)}
+
+/* Pedido: mini capa */
+.mini-capa{display:flex;gap:1.2rem;align-items:center;margin-top:1.4rem}
+.mini-capa img{width:84px;border-radius:2px 4px 4px 2px;box-shadow:0 14px 30px -10px rgba(0,0,0,.9)}
+.mini-capa strong{display:block;font-family:var(--f-title);font-size:.95rem;letter-spacing:.04em}
+.mini-capa span{font-size:.88rem;color:var(--text-3)}
+
+/* Footer */
+.footer{padding:4rem 0 2rem}
+.footer .wrap{display:block}
+.foot-top{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;padding-bottom:2.5rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem}
+.foot-top .frase{font-family:var(--f-display);font-style:italic;font-size:1.25rem;color:var(--text-2);margin-top:.8rem;max-width:22rem}
+.foot-nav{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start}
+.foot-nav a{text-decoration:none;color:var(--text-2);font-size:.95rem}
+.foot-nav a:hover{color:var(--gold-light)}
+.foot-bottom{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+/* CTA fixo mobile */
+.cta-mobile{display:none}
+@media (max-width:820px){
+  .cta-mobile{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom));gap:.75rem;align-items:center;
+    background:rgba(13,11,9,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s var(--ease)}
+  .cta-mobile.show{transform:none}
+  .cta-mobile .btn{flex:1;padding:.85rem}
+  .cta-mobile img{width:34px;border-radius:2px}
+  .float-chat{bottom:5.5rem}
+  .footer{padding-bottom:6rem}
+}
+
+/* =========================================================
+   11. ANIMAÇÕES
+   ========================================================= */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
   .book-inner,.btn,.pilar{transition:none}
+  .hero-beam,.book::before,.scroll-cue span{animation:none}
+  #poeira{display:none}
 }
 </style>
 </head>
@@ -286,10 +387,15 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
      HERO
      ========================================================= -->
 <section class="hero" id="topo">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-beam" aria-hidden="true"></div>
+  <canvas id="poeira" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div class="reveal">
       <span class="eyebrow" data-bind="livro.genero">Literatura Cristã</span>
       <h1 data-bind="livro.titulo">O Púlpito em Ruínas</h1>
+      <div class="ornament" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><path d="M4 0h2v4h4v2H6v10H4V6H0V4h4z"/></svg></div>
       <p class="subtitle" data-bind="livro.subtitulo">A triste realidade da igreja moderna</p>
       <p class="lead" data-bind="livro.chamada"></p>
       <div class="hero-ctas">
@@ -298,11 +404,23 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
       </div>
       <div class="hero-meta" id="heroMeta"></div>
     </div>
-    <div class="book reveal">
+    <div class="book reveal d2">
       <div class="book-inner">
-        <img src="" alt="Capa do livro O Púlpito em Ruínas, de Anderson Rodrigues: um púlpito de madeira destruído no interior de uma igreja em ruínas" width="901" height="1600" fetchpriority="high" data-bind-src="livro.capa">
+        <img src="" id="capaImg" alt="Capa do livro O Púlpito em Ruínas, de Anderson Rodrigues: um púlpito de madeira destruído no interior de uma igreja em ruínas" width="901" height="1600" fetchpriority="high" data-bind-src="livro.capa">
       </div>
     </div>
+  </div>
+  <a href="#manifesto" class="scroll-cue" aria-label="Rolar para o conteúdo">Role<span></span></a>
+</section>
+
+<!-- =========================================================
+     MANIFESTO
+     ========================================================= -->
+<section class="manifesto" id="manifesto">
+  <div class="wrap reveal">
+    <svg class="cruz" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M11 1v32M3 10h16"/></svg>
+    <p><span class="dim">A igreja não precisa de um novo espetáculo, de estratégias humanas ou de manifestações que substituam a verdade.</span> Precisa retornar à <em>Palavra de Deus</em> e reconhecer novamente a supremacia e a centralidade de <em>Cristo</em>.</p>
+    <small>A mensagem central da obra</small>
   </div>
 </section>
 
@@ -321,21 +439,45 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
       <div class="sinopse-text reveal" id="sinopse"></div>
     </div>
 
-    <div class="pilares">
-      <article class="pilar reveal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3v18M7 8h10"/><path d="M4 21h16"/></svg>
-        <h3>O espetáculo religioso</h3>
-        <p>Sincretismo, misticismo e pragmatismo ocupando o lugar da verdade na adoração.</p>
+    <div class="temas-head reveal">
+      <div>
+        <span class="eyebrow">Doze capítulos</span>
+        <h2 class="h2" style="margin-bottom:0">Os temas da obra</h2>
+      </div>
+      <p>Questões que atravessam a igreja contemporânea, examinadas à luz das Escrituras.</p>
+    </div>
+    <div class="temas" id="temas"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     PARA QUEM
+     ========================================================= -->
+<section class="publico">
+  <div class="wrap">
+    <span class="eyebrow reveal">Para quem é este livro</span>
+    <h2 class="h2 reveal">Uma leitura para toda a igreja</h2>
+    <p class="reveal">Do púlpito aos bancos, um convite ao exame da própria consciência e ao discernimento espiritual.</p>
+    <div class="publico-grid">
+      <article class="pub reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 21V9l6-5 6 5v12"/><path d="M12 9v6M9.5 11.5h5"/><path d="M3 21h18"/></svg>
+        <h3>Pastores e pregadores</h3>
+        <p>Uma reflexão sobre a responsabilidade de quem ocupa o púlpito.</p>
       </article>
-      <article class="pilar reveal">
+      <article class="pub reveal d1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 5.5 2.2 5.5 5.5"/></svg>
+        <h3>Líderes e obreiros</h3>
+        <p>Para quem serve a igreja e deseja zelar pela sã doutrina.</p>
+      </article>
+      <article class="pub reveal d2">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2z"/><path d="M20 5a2 2 0 00-2-2h-5v18h5a2 2 0 002-2z"/></svg>
-        <h3>A sã doutrina</h3>
-        <p>A responsabilidade da liderança e a preservação do ensino fiel às Escrituras.</p>
+        <h3>Membros e leitores</h3>
+        <p>Para quem busca uma fé alicerçada na Palavra e não no espetáculo.</p>
       </article>
-      <article class="pilar reveal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-6l3-2 3 2v6"/><path d="M14 6l-2 3 2 2"/></svg>
-        <h3>A centralidade de Cristo</h3>
-        <p>O retorno à simplicidade do Evangelho e à verdadeira renovação espiritual.</p>
+      <article class="pub reveal d3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg>
+        <h3>Estudantes de teologia</h3>
+        <p>Um material para debate sobre teologia prática e crítica eclesiástica.</p>
       </article>
     </div>
   </div>
@@ -344,13 +486,14 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
 <!-- =========================================================
      AUTOR
      ========================================================= -->
-<section id="autor">
+<section class="autor" id="autor">
   <div class="wrap autor-grid">
     <div class="autor-foto reveal" id="autorFoto"><span class="mono" aria-hidden="true">AR</span></div>
     <div class="autor-bio reveal">
       <span class="eyebrow">O autor</span>
       <h2 class="h2 autor-nome" data-bind="autor.nome">Anderson Vieira Rodrigues</h2>
       <p class="autor-titulo" data-bind="autor.titulo"></p>
+      <ul class="creds" id="creds"></ul>
       <div id="autorBio"></div>
       <div id="autorBioMais" class="bio-mais" hidden></div>
       <button type="button" class="link-btn" id="bioToggle" aria-expanded="false" aria-controls="autorBioMais" hidden>Ler biografia completa</button>
@@ -368,6 +511,7 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
     <div class="reveal">
       <span class="eyebrow">Adquira o seu</span>
       <h2 class="h2">Garanta seu exemplar</h2>
+      <div class="mini-capa"><img src="" id="miniCapa" alt="" width="84" height="149"><div><strong data-bind="livro.titulo"></strong><span data-bind="autor.nomeCurto"></span></div></div>
       <p class="preco" id="preco"></p>
       <ol class="passos">
         <li>Preencha seus dados e escolha a quantidade.</li>
@@ -504,10 +648,30 @@ section{position:relative;padding:clamp(4.5rem,9vw,7rem) 0}
 
 <footer class="footer">
   <div class="wrap">
-    <span class="brand" data-bind="autor.nomeCurto">ANDERSON RODRIGUES</span>
-    <span>© <span id="ano"></span> <span data-bind="autor.nome">Anderson Vieira Rodrigues</span>. Todos os direitos reservados.</span>
+    <div class="foot-top">
+      <div>
+        <span class="brand" data-bind="autor.nomeCurto">ANDERSON RODRIGUES</span>
+        <p class="frase">Cristo deve permanecer no centro de todas as coisas.</p>
+      </div>
+      <nav class="foot-nav" aria-label="Rodapé">
+        <a href="#livro">O livro</a>
+        <a href="#autor">O autor</a>
+        <a href="#pedido">Adquirir</a>
+        <a href="#novidades">Novidades</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="ano"></span> <span data-bind="autor.nome">Anderson Vieira Rodrigues</span>. Todos os direitos reservados.</span>
+      <a href="#topo" style="text-decoration:none">Voltar ao topo ↑</a>
+    </div>
   </div>
 </footer>
+
+<div class="cta-mobile" id="ctaMobile">
+  <img src="" id="ctaCapa" alt="" width="34" height="60">
+  <a href="#pedido" class="btn btn-gold">Garantir meu exemplar</a>
+</div>
 
 <a class="float-chat" id="floatChat" href="#" target="_blank" rel="noopener" aria-label="Conversar com o autor" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>
@@ -540,6 +704,7 @@ const CONTEUDO = {
       'Mais do que uma experiência editorial, a escrita desse primeiro livro representa uma expressão de sua caminhada pessoal, de suas inquietações espirituais e de seu compromisso com a verdade do Evangelho.',
       'Anderson Rodrigues compreende a escrita como uma oportunidade de compartilhar conhecimento, provocar reflexões e contribuir para o crescimento intelectual e espiritual de seus leitores. Seu propósito é produzir obras que não apenas transmitam informações, mas que conduzam à reflexão, ao discernimento e, sobretudo, a uma compreensão cada vez mais profunda da pessoa e da obra de Jesus Cristo.'
     ],
+    credenciais: ['Pedagogia', 'Docência do Ensino Superior', 'Psicanálise', 'Teologia', 'Cristão desde 1993'],
     conviccao: 'O conhecimento deve servir à verdade, a fé deve estar alicerçada nas Escrituras e Cristo deve permanecer no centro de todas as coisas.',
     redes: { instagram: '', youtube: '', facebook: '' }
   },
@@ -560,6 +725,16 @@ const CONTEUDO = {
     ],
     citacao: 'Quando Cristo deixa de ocupar o centro, o púlpito pode até permanecer de pé fisicamente, mas sua verdadeira finalidade começa a desmoronar.',
     capitulos: '12',
+    temas: [
+      ['O espetáculo religioso', 'Quando o culto passa a disputar atenção com o entretenimento.'],
+      ['O sincretismo', 'A mistura de práticas e crenças estranhas ao Evangelho.'],
+      ['O misticismo', 'A busca por experiências no lugar da verdade revelada.'],
+      ['O pragmatismo', 'Quando o que funciona passa a valer mais do que o que é bíblico.'],
+      ['A centralidade de Cristo', 'O lugar que Ele ocupa na adoração e na vida da igreja.'],
+      ['A liderança', 'A responsabilidade de quem conduz o povo de Deus.'],
+      ['A sã doutrina', 'A preservação do ensino fiel às Escrituras.'],
+      ['A renovação espiritual', 'O caminho de volta à simplicidade do Evangelho.']
+    ],
     paginas: '',                    // ex: '208'
     formatos: [
       { id: 'fisico', nome: 'Livro físico', preco: 0 },   // preço em reais; 0 = a definir
@@ -634,7 +809,7 @@ function render(){
   $('#heroMeta').innerHTML = meta.map(([k, v]) => `<div><strong>${esc(v)}</strong>${k}</div>`).join('');
 
   // Autor
-  if (autor.foto) $('#autorFoto').innerHTML = `<img src="${esc(autor.foto)}" alt="Foto de ${esc(autor.nome)}" loading="lazy">`;
+  if (autor.foto) $('#autorFoto').innerHTML = `<img src="${esc(autor.foto)}" alt="Foto de ${esc(autor.nome)}">`;
   const nVis = autor.bioVisiveis || autor.bio.length;
   $('#autorBio').innerHTML = autor.bio.slice(0, nVis).map(p => `<p>${esc(p)}</p>`).join('');
   const resto = autor.bio.slice(nVis);
@@ -664,6 +839,16 @@ function render(){
   atualizaTotal();
 
   $('#ano').textContent = new Date().getFullYear();
+
+  // Temas
+  const rom = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  $('#temas').innerHTML = (livro.temas || []).map(([t, d], i) =>
+    `<article class="tema reveal d${i % 4}"><span class="num">${rom[i]}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('');
+  // Credenciais
+  $('#creds').innerHTML = (autor.credenciais || []).map(c => `<li>${esc(c)}</li>`).join('');
+  // Capa em todos os lugares + fundo do hero
+  ['#miniCapa', '#ctaCapa'].forEach(sel => { $(sel).src = livro.capa; });
+  const bg = $('#heroBg'); bg.style.setProperty('--capa-bg', `url("${livro.capa}")`); requestAnimationFrame(() => bg.classList.add('on'));
 }
 
 /* =========================================================
@@ -850,15 +1035,49 @@ const header = $('#header');
 const onScroll = () => header.classList.toggle('scrolled', scrollY > 20);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
-  $$('.reveal').forEach(el => io.observe(el));
-} else $$('.reveal').forEach(el => el.classList.add('in'));
+
+
+// Poeira no feixe de luz (leve, pausa fora da tela)
+(function(){
+  const cv = $('#poeira'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = cv.getContext('2d'); let w, h, parts = [], rodando = true, dpr = Math.min(devicePixelRatio || 1, 2);
+  const N = innerWidth < 820 ? 35 : 80;
+  function size(){ w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function nova(y){ return { x: Math.random() * w, y: y ?? Math.random() * h, r: Math.random() * 1.6 + .3, vx: (Math.random() - .5) * .15, vy: -(Math.random() * .25 + .05), a: Math.random() * .5 + .15, t: Math.random() * 6 }; }
+  size(); for (let i = 0; i < N; i++) parts.push(nova());
+  addEventListener('resize', size);
+  new IntersectionObserver(([e]) => { rodando = e.isIntersecting; if (rodando) loop(); }).observe(cv);
+  function loop(){
+    if (!rodando) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts){
+      p.x += p.vx; p.y += p.vy; p.t += .02;
+      if (p.y < -5) Object.assign(p, nova(h + 5));
+      const luz = Math.max(0, 1 - Math.abs(p.x / w - .72) * 2.2);
+      ctx.globalAlpha = p.a * (.35 + luz) * (.7 + Math.sin(p.t) * .3);
+      ctx.fillStyle = '#f0c873'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// CTA fixo no celular: aparece depois do topo, some na seção de pedido
+(function(){
+  const bar = $('#ctaMobile'); let foraHero = false, noPedido = false;
+  const upd = () => bar.classList.toggle('show', foraHero && !noPedido);
+  new IntersectionObserver(([e]) => { foraHero = !e.isIntersecting; upd(); }, { threshold: .1 }).observe($('#topo'));
+  new IntersectionObserver(([e]) => { noPedido = e.isIntersecting; upd(); }, { threshold: .05 }).observe($('#pedido'));
+})();
 
 /* =========================================================
    9. INIT
    ========================================================= */
 render();
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
+  $$('.reveal').forEach(el => io.observe(el));
+} else $$('.reveal').forEach(el => el.classList.add('in'));
 DB.visita();
 </script>
 </body>
