@@ -379,6 +379,10 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .foot-grid ul a{font-size:.9rem;color:var(--text-2)}
 .foot-grid ul a:hover{color:var(--text)}
 .foot-brand p{color:var(--text-2);font-size:.92rem;margin-top:1rem;max-width:20rem}
+.foot-redes{display:flex;gap:.5rem;margin-top:1.2rem}
+.foot-redes a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2);transition:.2s}
+.foot-redes a:hover{color:var(--gold-2);border-color:rgba(232,173,76,.4)}
+.foot-redes svg{width:18px;height:18px}
 .foot-word{white-space:nowrap;font-size:clamp(2.2rem,9.5vw,8.4rem);font-weight:600;letter-spacing:-.06em;line-height:.85;text-align:center;margin-top:3rem;
   background:linear-gradient(180deg,rgba(255,236,200,.10),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
 .foot-bottom{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.84rem;color:var(--text-3);margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);position:relative}
@@ -710,6 +714,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
       <div class="foot-brand">
         <a href="#topo" class="logo"><i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 1.5v11M3.5 5h7"/></svg></i><span data-bind="autor.nomeCurto">Anderson Rodrigues</span></a>
         <p>Um chamado de volta às Escrituras e à centralidade de Cristo.</p>
+        <div class="foot-redes" id="footRedes"></div>
       </div>
       <div><h4>O livro</h4><ul><li><a href="#livro">Sinopse</a></li><li><a href="#formatos">Formatos</a></li><li><a href="#pedido">Fazer pedido</a></li></ul></div>
       <div><h4>Autor</h4><ul><li><a href="#autor">Biografia</a></li><li><a href="#novidades">Novidades</a></li><li><a href="#contato">Convites</a></li></ul></div>
@@ -759,7 +764,7 @@ const CONTEUDO = {
       'Mais do que uma experiência editorial, a escrita desse primeiro livro representa uma expressão de sua caminhada pessoal, de suas inquietações espirituais e de seu compromisso com a verdade do Evangelho.'
     ],
     conviccao: '',
-    redes: { instagram: '', youtube: '', facebook: '' }
+    redes: { instagram: 'https://www.instagram.com/andersonavr86/', youtube: '', facebook: '' }
   },
   contato: {
     whatsapp: '5561986444226',      // só números com DDI
@@ -928,7 +933,15 @@ function render(){
   if (contato.whatsapp) canais.push(`<li><a href="${linkChat()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>Conversar com o autor</a></li>`);
   if (contato.email) canais.push(`<li><a href="mailto:${esc(contato.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${esc(contato.email)}</a></li>`);
   const nomesRede = { instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' };
-  Object.entries(autor.redes).filter(([, u]) => u).forEach(([r, u]) => canais.push(`<li><a href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>${nomesRede[r]}</a></li>`));
+  const iconeRede = {
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/>',
+    youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+    facebook: '<path d="M15 3h-2a4 4 0 00-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 011-1h2z"/>'
+  };
+  const redes = Object.entries(autor.redes).filter(([, u]) => u);
+  const arroba = u => { const m = u.match(/instagram\.com\/([^/?#]+)/); return m ? '@' + m[1] : null; };
+  redes.forEach(([r, u]) => canais.push(`<li><a href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${iconeRede[r]}</svg>${esc(arroba(u) || nomesRede[r])}</a></li>`));
+  $('#footRedes').innerHTML = redes.map(([r, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${nomesRede[r]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${iconeRede[r]}</svg></a>`).join('');
   $('#canais').innerHTML = canais.join('');
   if (contato.whatsapp) { const f = $('#floatChat'); f.href = linkChat('Olá! Vim pelo site do livro O Púlpito em Ruínas.'); f.hidden = false; }
 
