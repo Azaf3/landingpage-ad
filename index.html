@@ -159,6 +159,11 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .panel-text{padding:1.1rem 1.2rem;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-size:.95rem}
 .panel-text p+p{margin-top:.7rem}
 .panel-quote{margin-top:.75rem;padding:1.1rem 1.2rem;border-radius:var(--r);border:1px solid rgba(232,173,76,.25);background:rgba(232,173,76,.05);font-family:var(--f-serif);font-style:italic;font-size:1.25rem;line-height:1.35}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:.75rem}
+.ficha div{padding:.8rem .9rem;border-radius:12px;border:1px dashed var(--border-2)}
+.ficha dt{font-size:.74rem;color:var(--text-3);margin-bottom:.15rem}
+.ficha dd{font-size:.86rem;line-height:1.35}
+@media (max-width:1000px){.ficha{grid-template-columns:1fr 1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);font-size:.9rem}
 .chip i{font-style:normal;font-size:.72rem;color:var(--gold);font-weight:600}
@@ -475,6 +480,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
               <div class="stats" id="stats"></div>
               <div class="panel-text" id="resumoCurto"></div>
               <div class="panel-quote" id="quoteShow"></div>
+              <dl class="ficha" id="ficha"></dl>
             </div>
             <div class="panel" id="tab-temas" role="tabpanel" hidden>
               <p style="color:var(--text-2);font-size:.92rem;margin-bottom:1rem">Questões examinadas à luz das Escrituras ao longo dos doze capítulos.</p>
@@ -774,10 +780,17 @@ const CONTEUDO = {
     citacao: 'Quando Cristo deixa de ocupar o centro, o púlpito pode até permanecer de pé fisicamente, mas sua verdadeira finalidade começa a desmoronar.',
     capitulos: '12',
     paginas: '',
+    tamanho: '14,8 x 21 cm',
+    ficha: [
+      ['Tamanho', 'A5 (14,8 x 21 cm)'],
+      ['Miolo', 'Papel pólen 80g, impressão em preto'],
+      ['Capa', 'Cartão supremo 250g colorida'],
+      ['Acabamento', 'Laminação brilhante']
+    ],
     temas: ['O espetáculo religioso', 'O sincretismo', 'O misticismo', 'O pragmatismo', 'A centralidade de Cristo', 'A liderança', 'A sã doutrina', 'A renovação espiritual'],
     formatos: [
-      { id: 'fisico', nome: 'Livro físico', desc: 'A edição impressa, para ler, sublinhar e emprestar.', preco: 0, destaque: true,
-        itens: ['Edição impressa completa', 'Envio para o endereço informado', 'Confirmação direta com o autor'] },
+      { id: 'fisico', nome: 'Livro físico', desc: 'A edição impressa, para ler, sublinhar e emprestar.', preco: 50, destaque: true,
+        itens: ['Formato A5 (14,8 x 21 cm)', 'Miolo em papel pólen 80g (amarelado)', 'Capa colorida em cartão supremo 250g com laminação brilhante', 'Envio para o endereço informado'] },
       // { id: 'ebook', nome: 'E-book', desc: 'Leitura digital no celular, tablet ou computador.', preco: 0, itens: ['Arquivo digital', 'Acesso imediato após confirmação'] },
     ],
     grupos: { ativo: true, nome: 'Igrejas e grupos', desc: 'Para estudos bíblicos, escolas dominicais e lideranças.',
@@ -842,13 +855,15 @@ function render(){
 
   // Vitrine
   const formatosTxt = livro.formatos.map(f => f.nome).join(' e ');
+  const precoMin = Math.min(...livro.formatos.map(f => f.preco || Infinity));
   $('#stats').innerHTML = [
     ['Capítulos', livro.capitulos, true],
-    ['Gênero', livro.genero.replace('Literatura ', '')],
-    ['Formato', (t => t.charAt(0).toUpperCase() + t.slice(1))(formatosTxt.replace('Livro ', ''))]
+    ['Formato', 'A5'],
+    ['Valor', isFinite(precoMin) ? brl(precoMin) : '']
   ].filter(([, v]) => v).map(([k, v, hl]) => `<div class="stat${hl ? ' hl' : ''}"><small>${k}</small><strong>${esc(v)}</strong></div>`).join('');
   $('#resumoCurto').innerHTML = `<p>${esc(livro.sinopse[0])}</p>`;
   $('#quoteShow').textContent = `“${livro.citacao}”`;
+  $('#ficha').innerHTML = (livro.ficha || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#chipsTemas').innerHTML = livro.temas.map((t, i) => `<span class="chip"><i>${String(i + 1).padStart(2, '0')}</i>${esc(t)}</span>`).join('');
   $('#autorCurto').innerHTML = `<p>${esc(autor.bio[0])}</p>`;
 
@@ -903,7 +918,7 @@ function render(){
   $('#pFormato').innerHTML = livro.formatos.map(f => `<option value="${f.id}">${esc(f.nome)}${f.preco ? ' · ' + brl(f.preco) : ''}</option>`).join('');
   if (livro.formatos.length < 2) $('#fFormato').hidden = true;
   const menor = Math.min(...livro.formatos.map(f => f.preco || Infinity));
-  $('#ctaPreco').textContent = isFinite(menor) ? `A partir de ${brl(menor)}` : livro.subtitulo;
+  $('#ctaPreco').textContent = isFinite(menor) ? `${brl(menor)} + frete` : livro.subtitulo;
   atualizaResumo();
 
   // FAQ
