@@ -50,8 +50,9 @@ h1 .serif{font-family:var(--f-serif);font-style:italic;font-weight:400;color:var
 .dados dd{text-align:right;overflow-wrap:anywhere}
 .aviso{margin-top:1.2rem;font-size:.8rem;color:var(--text-3);text-align:center}
 .erro{padding:1rem;border-radius:14px;border:1px solid rgba(240,122,98,.35);background:rgba(240,122,98,.07);color:var(--danger);font-size:.92rem}
-.toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,160%);padding:.7rem 1.1rem;border-radius:999px;background:var(--surface-3);border:1px solid var(--border-2);font-size:.9rem;transition:transform .35s;z-index:5}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,160%);padding:.7rem 1.1rem;border-radius:999px;background:var(--surface-3);border:1px solid var(--border-2);font-size:.9rem;transition:transform .35s,opacity .25s,visibility .25s;z-index:5}
+.toast{opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
