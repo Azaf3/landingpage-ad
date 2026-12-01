@@ -424,7 +424,7 @@ const dinheiroInput = v => { const n = parseFloat(String(v).replace(',', '.')); 
 /* =========================================================
    2. DADOS (Supabase ou modo demonstração)
    ========================================================= */
-const sb = ONLINE && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+const sb = ONLINE && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { storageKey: 'pulpito-login' } }) : null;
 
 const Local = {
   key: 'apr_db_v1',
