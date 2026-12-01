@@ -768,21 +768,24 @@ VIEWS.pedidos = async (v, opts = {}) => {
       <input class="input" id="busca" type="search" placeholder="Buscar nome, cidade, celular ou rastreio" aria-label="Buscar pedidos" value="${esc(buscaPedidos)}">
       <select class="input" id="fCanal" style="max-width:170px" aria-label="Filtrar por canal">${opcoes(CANAIS, canalPedidos, 'Todos os canais')}</select>
       <div class="chips" id="chips"></div>
+      <label class="check" style="margin-left:auto"><input type="checkbox" id="selTodos">Selecionar todos</label>
     </div>
     <div class="list" id="lista"></div>
-    <div class="selbar" id="selbar" hidden><span id="selInfo"></span><div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-glass btn-sm" id="limparSel">Limpar</button><button class="btn btn-primary btn-sm" id="etiquetas">Imprimir etiquetas</button></div></div>`;
+    <div class="selbar" id="selbar" hidden><span id="selInfo"></span><div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-glass btn-sm" id="limparSel">Limpar</button><button class="btn btn-danger btn-sm" id="excluirSel">Excluir selecionados</button><button class="btn btn-primary btn-sm" id="etiquetas">Imprimir etiquetas</button></div></div>`;
 
-  const atualizaSel = () => { $('#selbar').hidden = !selecionados.size; $('#selInfo').textContent = `${selecionados.size} selecionado${selecionados.size > 1 ? 's' : ''}`; };
+  let visiveis = [];
+  const atualizaSel = () => {
+    const st = $('#selTodos'); if (st) { const n = visiveis.filter(p => selecionados.has(p.id)).length; st.checked = !!visiveis.length && n === visiveis.length; st.indeterminate = n > 0 && n < visiveis.length; } $('#selbar').hidden = !selecionados.size; $('#selInfo').textContent = `${selecionados.size} selecionado${selecionados.size > 1 ? 's' : ''}`; };
   const desenha = () => {
     const base = lista.filter(p => !canalPedidos || (p.canal || 'site') === canalPedidos);
     const cont = Object.fromEntries(STATUS.map(([s]) => [s, base.filter(p => p.status === s).length]));
     $('#chips').innerHTML = [['todos', 'Todos', base.length], ...STATUS.map(([s, n]) => [s, n, cont[s]])]
       .map(([s, n, c]) => `<button class="chip" data-f="${s}" aria-pressed="${filtroPedidos === s}">${n} <b>${c}</b></button>`).join('');
     const b = buscaPedidos.toLowerCase();
-    const vis = base.filter(p => (filtroPedidos === 'todos' || p.status === filtroPedidos) && (!b || [p.nome, p.cidade, p.telefone, p.email, p.rastreio].join(' ').toLowerCase().includes(b)));
+    const vis = visiveis = base.filter(p => (filtroPedidos === 'todos' || p.status === filtroPedidos) && (!b || [p.nome, p.cidade, p.telefone, p.email, p.rastreio].join(' ').toLowerCase().includes(b)));
     $('#lista').innerHTML = vis.length ? vis.map(p => `
       <article class="card item" data-id="${esc(p.id)}">
-        <div class="item-main"><strong>${p.endereco ? `<input type="checkbox" class="sel" aria-label="Selecionar para etiqueta" ${selecionados.has(p.id) ? 'checked' : ''}>` : ''}${esc(p.nome)}</strong>
+        <div class="item-main"><strong><input type="checkbox" class="sel" aria-label="Selecionar pedido de ${esc(p.nome)}" ${selecionados.has(p.id) ? 'checked' : ''}>${esc(p.nome)}</strong>
           <div class="item-meta"><span>${dataHora(p.criado_em)}</span><span>${esc(p.quantidade)}x ${esc(p.formato)}</span><span class="badge">${nomeDe(CANAIS, p.canal || 'site')}</span>${p.cidade ? `<span>${esc(p.cidade)}</span>` : ''}
           <span class="valor">${p.total ? brl(totalGeral(p)) + (p.frete == null && (p.canal || 'site') === 'site' ? ' + frete' : '') : 'Valor a combinar'}</span>${p.pagamento ? `<span>${nomeDe(PAGAMENTOS, p.pagamento)}</span>` : ''}${p.rastreio ? `<span>Rastreio ${esc(p.rastreio)}</span>` : ''}</div></div>
         <div class="item-actions">
@@ -811,9 +814,10 @@ VIEWS.pedidos = async (v, opts = {}) => {
   };
   desenha(); atualizaSel();
 
-  $('#busca').addEventListener('input', e => { buscaPedidos = e.target.value; desenha(); });
-  $('#fCanal').addEventListener('change', e => { canalPedidos = e.target.value; desenha(); });
-  $('#chips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (c) { filtroPedidos = c.dataset.f; desenha(); } });
+  $('#busca').addEventListener('input', e => { buscaPedidos = e.target.value; desenha(); atualizaSel(); });
+  $('#fCanal').addEventListener('change', e => { canalPedidos = e.target.value; desenha(); atualizaSel(); });
+  $('#chips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (c) { filtroPedidos = c.dataset.f; desenha(); atualizaSel(); } });
+  $('#selTodos').addEventListener('change', e => { visiveis.forEach(p => e.target.checked ? selecionados.add(p.id) : selecionados.delete(p.id)); desenha(); atualizaSel(); });
   $('#lista').addEventListener('change', async e => {
     const art = e.target.closest('[data-id]'); if (!art) return; const id = art.dataset.id; const p = lista.find(x => x.id === id);
     if (e.target.matches('.sel')) { e.target.checked ? selecionados.add(id) : selecionados.delete(id); atualizaSel(); return; }
@@ -842,7 +846,18 @@ VIEWS.pedidos = async (v, opts = {}) => {
   });
   $('#novaVenda').onclick = () => formVenda();
   $('#limparSel').onclick = () => { selecionados.clear(); desenha(); atualizaSel(); };
-  $('#etiquetas').onclick = () => imprimirEtiquetas(lista.filter(p => selecionados.has(p.id)));
+  $('#etiquetas').onclick = () => imprimirEtiquetas(lista.filter(p => selecionados.has(p.id) && p.endereco));
+  $('#excluirSel').onclick = async () => {
+    const alvo = lista.filter(p => selecionados.has(p.id)); if (!alvo.length) return;
+    const pagos = alvo.filter(p => VENDIDO.includes(p.status)).length;
+    if (!(await confirmar(`Excluir ${alvo.length} pedido${alvo.length > 1 ? 's' : ''}?`, `Os pedidos selecionados serão apagados${pagos ? ' e os exemplares dos pagos voltam para o estoque' : ''}. Não dá para desfazer.`, 'Excluir'))) return;
+    const btn = $('#excluirSel'); let falhas = 0;
+    await ocupado(btn, async () => {
+      for (const p of alvo) { try { await API.remover('pedidos', p.id); lista = lista.filter(x => x.id !== p.id); selecionados.delete(p.id); } catch { falhas++; } }
+    });
+    desenha(); atualizaSel(); atualizaContadores();
+    toast(falhas ? `${alvo.length - falhas} excluído(s). ${falhas} não puderam ser excluídos.` : `${alvo.length} pedido${alvo.length > 1 ? 's excluídos' : ' excluído'}.`, !!falhas);
+  };
   $('#csvPed').onclick = () => baixarCSV('pedidos.csv', lista, ['criado_em','nome','telefone','email','canal','formato','quantidade','valor_unit','total','frete','pagamento','status','rastreio','cep','cidade','endereco','pago_em','enviado_em','entregue_em','obs']);
 };
 
