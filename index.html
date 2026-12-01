@@ -440,6 +440,47 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .float-chat{position:fixed;right:1.2rem;bottom:1.2rem;z-index:70;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold-2),var(--gold-3));color:#1a1006;box-shadow:0 12px 30px -8px rgba(255,138,42,.7);transition:transform .2s}
 .float-chat:hover{transform:scale(1.06)}
 .float-chat svg{width:24px;height:24px}
+.float-chat{border:0;cursor:pointer}
+.float-chat .ic-fechar{display:none}
+.float-chat[aria-expanded=true] .ic-abrir{display:none}
+.float-chat[aria-expanded=true] .ic-fechar{display:block}
+.float-chat::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(245,201,119,.5);animation:pulso 2.6s ease-out infinite;pointer-events:none}
+.float-chat[aria-expanded=true]::after{display:none}
+@keyframes pulso{0%{transform:scale(.9);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+.chat-tease{position:fixed;right:5.2rem;bottom:1.6rem;z-index:69;display:flex;align-items:center;gap:.2rem;padding:.35rem .35rem .35rem .9rem;border-radius:var(--r-pill);background:rgba(23,19,15,.95);border:1px solid var(--border-2);box-shadow:0 14px 30px -12px #000;animation:entra .5s var(--ease)}
+.chat-tease-txt{background:none;border:0;cursor:pointer;font-size:.85rem;color:var(--text-2);text-align:left}
+.chat-tease-txt b{color:var(--gold-2);font-weight:500}
+.chat-tease-x{width:28px;height:28px;border-radius:50%;border:0;background:var(--surface-3);color:var(--text-2);cursor:pointer;font-size:1.05rem;line-height:1}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chat-box{position:fixed;right:1.2rem;bottom:5.6rem;z-index:71;width:min(370px,calc(100vw - 1.5rem));max-height:min(600px,calc(100svh - 7.5rem));display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-2);box-shadow:0 30px 70px -20px #000,0 0 60px -20px rgba(255,138,42,.35);animation:entra .35s var(--ease);transform-origin:bottom right}
+.chat-head{display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid var(--border);background:radial-gradient(circle at 0 0,rgba(255,138,42,.14),transparent 60%)}
+.chat-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 18%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--gold-3)}
+.chat-head div{flex:1;min-width:0}
+.chat-head strong{display:block;font-weight:500;font-size:.98rem}
+.chat-head span{font-size:.78rem;color:var(--text-3)}
+.chat-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--border-2);background:none;color:var(--text-2);cursor:pointer;display:grid;place-items:center}
+.chat-x svg{width:14px;height:14px}
+.chat-corpo{padding:1rem;overflow-y:auto;display:flex;flex-direction:column;gap:.55rem;flex:1;overscroll-behavior:contain}
+.bolha{max-width:86%;padding:.65rem .85rem;border-radius:16px;font-size:.92rem;line-height:1.45;animation:entra .3s var(--ease)}
+.bolha.autor{align-self:flex-start;background:var(--surface-3);border:1px solid var(--border);border-bottom-left-radius:5px}
+.bolha.eu{align-self:flex-end;background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#1a1006;border-bottom-right-radius:5px}
+.digitando{align-self:flex-start;display:flex;gap:4px;padding:.75rem .9rem;border-radius:16px;background:var(--surface-3)}
+.digitando i{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:dot 1s infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.opcoes{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
+.opcoes button,.opcoes a{border:1px solid rgba(232,173,76,.35);background:rgba(232,173,76,.06);color:var(--gold-2);border-radius:var(--r-pill);padding:.5rem .85rem;font-size:.86rem;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;transition:background .2s}
+.opcoes button:hover,.opcoes a:hover{background:rgba(232,173,76,.14)}
+.chat-rodape{padding:.8rem 1rem 1rem;border-top:1px solid var(--border);display:grid;gap:.6rem}
+.chat-rodape textarea{width:100%;resize:none;background:var(--bg);border:1px solid var(--border-2);border-radius:12px;padding:.65rem .8rem;font-size:16px;line-height:1.4;color:var(--text)}
+.chat-rodape textarea:focus{outline:none;border-color:rgba(232,173,76,.6);box-shadow:0 0 0 4px rgba(232,173,76,.12)}
+.chat-rodape .btn{width:100%;height:46px}
+.chat-nota{font-size:.75rem;color:var(--text-3);text-align:center}
+@media (max-width:860px){
+  .chat-box{right:.75rem;left:.75rem;width:auto;bottom:calc(5.6rem + 62px)}
+  .chat-tease{right:4.9rem;bottom:6rem;max-width:calc(100vw - 6rem)}
+}
+@media (prefers-reduced-motion:reduce){.float-chat::after{animation:none;display:none}}
 .cta-mobile{display:none}
 @media (max-width:860px){
   .cta-mobile{display:flex;position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:75;gap:.7rem;align-items:center;padding:.5rem .5rem .5rem .6rem;border-radius:var(--r-pill);background:rgba(17,14,11,.85);border:1px solid var(--border-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateY(140%);transition:transform .35s var(--ease)}
@@ -824,9 +865,25 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
   </div>
 </footer>
 
-<a class="float-chat" id="floatChat" href="#" target="_blank" rel="noopener" aria-label="Conversar com o autor" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>
-</a>
+<button type="button" class="float-chat" id="floatChat" aria-label="Enviar uma mensagem para o autor" aria-expanded="false" aria-controls="chatBox" hidden>
+  <svg class="ic-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>
+  <svg class="ic-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+<div class="chat-tease" id="chatTease" hidden><button type="button" class="chat-tease-txt" id="chatTeaseAbrir">Ficou com alguma dúvida? <b>Fale com o autor</b></button><button type="button" class="chat-tease-x" id="chatTeaseX" aria-label="Fechar aviso">×</button></div>
+<aside class="chat-box" id="chatBox" role="dialog" aria-modal="false" aria-labelledby="chatTitulo" hidden>
+  <header class="chat-head">
+    <img id="chatFoto" src="" alt="" width="42" height="42">
+    <div><strong id="chatTitulo">Anderson Rodrigues</strong><span>Mensagem direta para o autor</span></div>
+    <button type="button" class="chat-x" id="chatFechar" aria-label="Fechar conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="chat-corpo" id="chatCorpo" aria-live="polite"></div>
+  <div class="chat-rodape" id="chatRodape" hidden>
+    <label class="sr-only" for="chatTexto">Sua mensagem</label>
+    <textarea id="chatTexto" rows="3" maxlength="600"></textarea>
+    <button type="button" class="btn btn-primary" id="chatEnviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar ao autor</button>
+    <p class="chat-nota">A conversa continua no seu aplicativo de mensagens.</p>
+  </div>
+</aside>
 
 <div class="cta-mobile" id="ctaMobile">
   <img src="" id="ctaCapa" alt="" width="26" height="46">
@@ -1014,7 +1071,8 @@ function render(){
   redes.forEach(([r, u]) => canais.push(`<li><a href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${iconeRede[r]}</svg>${esc(arroba(u) || nomesRede[r])}</a></li>`));
   $('#footRedes').innerHTML = redes.map(([r, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${nomesRede[r]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${iconeRede[r]}</svg></a>`).join('');
   $('#canais').innerHTML = canais.join('');
-  if (contato.whatsapp) { const f = $('#floatChat'); f.href = linkChat('Olá! Vim pelo site do livro O Púlpito em Ruínas.'); f.hidden = false; }
+  if (linkChat()) $('#floatChat').hidden = false;
+  $('#chatFoto').src = autor.foto; $('#chatTitulo').textContent = autor.nomeCurto || autor.nome;
 
   if (livro.editora?.nome) {
     const ed = safeUrl(livro.editora.url) ? `<a href="${esc(safeUrl(livro.editora.url))}" target="_blank" rel="noopener">${esc(livro.editora.nome)}</a>` : `<b>${esc(livro.editora.nome)}</b>`;
@@ -1269,6 +1327,85 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
   document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : tocar());
   v.muted = true; tocar();
   v.addEventListener('loadeddata', tocar, { once: true });
+})();
+
+// Mini chat: assuntos prontos e mensagem editável antes de ir para a conversa
+(function(){
+  const btn = $('#floatChat'), box = $('#chatBox'), corpo = $('#chatCorpo'), rodape = $('#chatRodape'), texto = $('#chatTexto');
+  const lento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ASSUNTOS = [
+    { id: 'comprar', rotulo: 'Quero comprar o livro', resposta: 'Que bom! O jeito mais rápido é pelo formulário do site: o Pix aparece na hora, já com o frete. Se preferir, envie uma mensagem.',
+      msg: () => `Olá, ${primeiro()}! Tenho interesse em comprar o livro "${CONTEUDO.livro.titulo}".`, pedido: true },
+    { id: 'pedido', rotulo: 'Dúvida sobre meu pedido', resposta: 'Claro. Se tiver, informe o número do pedido (começa com PED) para agilizar.',
+      msg: () => `Olá, ${primeiro()}! Tenho uma dúvida sobre o meu pedido.\nNúmero do pedido: ` },
+    { id: 'grupo', rotulo: 'Compra para igreja ou grupo', resposta: 'Ótimo! Conte quantos exemplares e para qual igreja ou grupo, assim o autor já responde com as condições.',
+      msg: () => `Olá, ${primeiro()}! Gostaria de comprar exemplares de "${CONTEUDO.livro.titulo}" para minha igreja ou grupo.\nQuantidade aproximada: ` },
+    { id: 'palestra', rotulo: 'Convite para palestra', resposta: 'Que alegria! Informe a data, a cidade e o tipo de evento.',
+      msg: () => `Olá, ${primeiro()}! Gostaria de convidar você para uma palestra.\nData: \nCidade: \nEvento: ` },
+    { id: 'outro', rotulo: 'Outro assunto', resposta: 'Fique à vontade. Escreva sua mensagem abaixo.',
+      msg: () => `Olá, ${primeiro()}! ` }
+  ];
+  const primeiro = () => (CONTEUDO.autor.nomeCurto || CONTEUDO.autor.nome || '').split(' ')[0];
+  const rola = () => corpo.scrollTo({ top: corpo.scrollHeight, behavior: lento ? 'auto' : 'smooth' });
+  const bolha = (quem, html) => { const d = document.createElement('div'); d.className = 'bolha ' + quem; d.innerHTML = html; corpo.appendChild(d); rola(); return d; };
+  const digitar = ms => new Promise(r => { if (lento) return r(); const d = document.createElement('div'); d.className = 'digitando'; d.innerHTML = '<i></i><i></i><i></i>'; corpo.appendChild(d); rola(); setTimeout(() => { d.remove(); r(); }, ms); });
+
+  function opcoes(){
+    const w = document.createElement('div'); w.className = 'opcoes';
+    w.innerHTML = ASSUNTOS.map(a => `<button type="button" data-a="${a.id}">${esc(a.rotulo)}</button>`).join('');
+    corpo.appendChild(w); rola();
+  }
+  async function inicio(){
+    corpo.innerHTML = ''; rodape.hidden = true;
+    bolha('autor', `Olá! Que bom ter você por aqui. Sobre o que você quer falar com ${esc(primeiro())}?`);
+    opcoes();
+  }
+  async function escolher(a){
+    $$('.opcoes', corpo).forEach(o => o.remove());
+    bolha('eu', esc(a.rotulo));
+    await digitar(650);
+    bolha('autor', esc(a.resposta));
+    const extra = document.createElement('div'); extra.className = 'opcoes';
+    extra.innerHTML = (a.pedido ? '<a href="#pedido" data-ir-pedido>Fazer pedido no site</a>' : '') + '<button type="button" data-voltar>Escolher outro assunto</button>';
+    corpo.appendChild(extra);
+    texto.value = a.msg(); rodape.hidden = false; rola();
+    if (!a.pedido) setTimeout(() => { texto.focus(); texto.setSelectionRange(texto.value.length, texto.value.length); }, 50);
+  }
+  function abrir(){
+    box.hidden = false; btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-label', 'Fechar conversa');
+    $('#chatTease').hidden = true; try { sessionStorage.setItem('apr_tease', '1'); } catch {}
+    if (!corpo.children.length) inicio();
+    setTimeout(() => ($('.opcoes button', corpo) || $('#chatFechar')).focus(), 60);
+  }
+  function fechar(focar = true){
+    box.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Enviar uma mensagem para o autor');
+    if (focar) btn.focus();
+  }
+  btn.addEventListener('click', () => box.hidden ? abrir() : fechar());
+  $('#chatFechar').addEventListener('click', () => fechar());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) fechar(); });
+  corpo.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (b) return escolher(ASSUNTOS.find(a => a.id === b.dataset.a));
+    if (e.target.closest('[data-voltar]')) return inicio();
+    if (e.target.closest('[data-ir-pedido]')) { fechar(false); }
+  });
+  $('#chatEnviar').addEventListener('click', () => {
+    const t = texto.value.trim();
+    if (t.length < 5) { texto.focus(); return; }
+    const link = linkChat(t + '\n\n(Enviado pelo site do livro)');
+    if (!link) return;
+    window.open(link, '_blank', 'noopener');
+    bolha('eu', esc(t).replace(/\n/g, '<br>'));
+    rodape.hidden = true;
+    setTimeout(() => { bolha('autor', 'Pronto! Sua mensagem foi aberta para envio. É só confirmar no aplicativo.'); const o = document.createElement('div'); o.className = 'opcoes'; o.innerHTML = '<button type="button" data-voltar>Enviar outra mensagem</button>'; corpo.appendChild(o); rola(); }, 400);
+  });
+
+  // Convite discreto, uma vez por visita, depois de um tempo na página
+  const tease = $('#chatTease');
+  let jaViu = false; try { jaViu = !!sessionStorage.getItem('apr_tease'); } catch {}
+  if (!jaViu) setTimeout(() => { if (box.hidden && !btn.hidden && innerWidth > 420) tease.hidden = false; }, 20000);
+  $('#chatTeaseAbrir').addEventListener('click', abrir);
+  $('#chatTeaseX').addEventListener('click', () => { tease.hidden = true; try { sessionStorage.setItem('apr_tease', '1'); } catch {} });
 })();
 
 /* =========================================================
