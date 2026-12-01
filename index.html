@@ -1265,7 +1265,7 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
   $('source', v).addEventListener('error', () => { story.hidden = true; $('#capaImg').hidden = false; });
   btn.addEventListener('click', () => { if (v.paused) { pausadoPeloUsuario = false; v.play().catch(() => {}); } else { pausadoPeloUsuario = true; v.pause(); } });
   icone(false);
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visivel = e.isIntersecting; visivel ? tocar() : v.pause(); }, { threshold: .25 }).observe(story);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visivel = e.isIntersecting; visivel ? tocar() : v.pause(); }, { threshold: 0 }).observe(story);
   document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : tocar());
   v.muted = true; tocar();
   v.addEventListener('loadeddata', tocar, { once: true });
