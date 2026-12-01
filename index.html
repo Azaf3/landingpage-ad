@@ -126,6 +126,9 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .hero h1{font-size:clamp(2.9rem,8vw,5.6rem);font-weight:500;line-height:.98;letter-spacing:-.05em;margin:1.4rem auto 1.3rem;max-width:14ch}
 .hero h1 .serif{font-size:1.08em;letter-spacing:-.02em;padding-right:.05em}
 .hero .sub{max-width:36rem;margin:0 auto 2.1rem;color:var(--text-2);font-size:clamp(1rem,1.6vw,1.15rem)}
+.selo-editora{margin-top:1.6rem;font-size:.85rem;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:.6rem}
+.selo-editora::before,.selo-editora::after{content:"";width:28px;height:1px;background:var(--border-2)}
+.selo-editora b,.selo-editora a{color:var(--text-2);font-weight:500}
 .hero-ctas{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
 
 /* arco de luz */
@@ -506,8 +509,9 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
     <p class="sub reveal d2" data-bind="livro.chamada"></p>
     <div class="hero-ctas reveal d3">
       <a href="#pedido" class="btn btn-primary">Quero meu exemplar</a>
-      <a href="#livro" class="btn btn-glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2zM20 5a2 2 0 00-2-2h-5v18h5a2 2 0 002-2z"/></svg>Conhecer o livro</a>
+      <a href="#livro" class="btn btn-glass" id="btnConhecer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2zM20 5a2 2 0 00-2-2h-5v18h5a2 2 0 002-2z"/></svg>Conhecer o livro</a>
     </div>
+    <p class="selo-editora reveal d3" id="seloEditora" hidden></p>
   </div>
 
   <div class="horizon" aria-hidden="true"></div>
@@ -773,6 +777,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
     </div>
     <div class="foot-word" aria-hidden="true">Púlpito em Ruínas</div>
     <div class="foot-bottom">
+      <span id="footEditora" hidden></span>
       <span>© <span id="ano"></span> <span data-bind="autor.nome">Anderson Vieira Rodrigues</span>. Todos os direitos reservados.</span>
       <a href="#topo">Voltar ao topo ↑</a>
     </div>
@@ -815,16 +820,17 @@ const CONTEUDO = {
       'Mais do que uma experiência editorial, a escrita desse primeiro livro representa uma expressão de sua caminhada pessoal, de suas inquietações espirituais e de seu compromisso com a verdade do Evangelho.'
     ],
     conviccao: '',
-    redes: { instagram: 'https://www.instagram.com/andersonavr86/', youtube: '', facebook: '' }
+    redes: { instagram: 'https://www.instagram.com/andersonavr86/', youtube: 'https://www.youtube.com/@andersonavr86', facebook: '' }
   },
   contato: {
-    whatsapp: '5561986444226',      // só números com DDI
+    whatsapp: '5561991332886',      // só números com DDI
     email: 'anderson.v.rodrigues10@gmail.com'
   },
   livro: {
     titulo: 'O Púlpito em Ruínas',
     subtitulo: 'A triste realidade da igreja moderna',
     genero: 'Literatura Cristã',
+    editora: { nome: 'Editora Filos', url: '' },   // url opcional: vira link
     capa: IMG_CAPA,
     chamada: 'A igreja não precisa de um novo espetáculo. Precisa retornar à Palavra de Deus e reconhecer novamente a supremacia e a centralidade de Cristo.',
     sinopse: [
@@ -837,6 +843,7 @@ const CONTEUDO = {
     paginas: '',
     tamanho: '14,8 x 21 cm',
     ficha: [
+      ['Editora', 'Editora Filos'],
       ['Tamanho', 'A5 (14,8 x 21 cm)'],
       ['Miolo', 'Papel pólen 80g, impressão em preto'],
       ['Capa', 'Cartão supremo 250g colorida'],
@@ -979,7 +986,7 @@ function render(){
   const canais = [];
   if (contato.whatsapp) canais.push(`<li><a href="${linkChat()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>Conversar com o autor</a></li>`);
   if (contato.email) canais.push(`<li><a href="mailto:${esc(contato.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${esc(contato.email)}</a></li>`);
-  const nomesRede = { instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' };
+  const nomesRede = { instagram: 'Instagram', youtube: 'Canal no YouTube', facebook: 'Facebook' };
   const iconeRede = {
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/>',
     youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
@@ -992,6 +999,11 @@ function render(){
   $('#canais').innerHTML = canais.join('');
   if (contato.whatsapp) { const f = $('#floatChat'); f.href = linkChat('Olá! Vim pelo site do livro O Púlpito em Ruínas.'); f.hidden = false; }
 
+  if (livro.editora?.nome) {
+    const ed = livro.editora.url ? `<a href="${esc(livro.editora.url)}" target="_blank" rel="noopener">${esc(livro.editora.nome)}</a>` : `<b>${esc(livro.editora.nome)}</b>`;
+    $('#seloEditora').innerHTML = `Publicado pela ${ed}`; $('#seloEditora').hidden = false;
+    $('#footEditora').innerHTML = `Publicação: ${ed}`; $('#footEditora').hidden = false;
+  }
   $('#ano').textContent = new Date().getFullYear();
 }
 
