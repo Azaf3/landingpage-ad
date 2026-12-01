@@ -1182,6 +1182,7 @@ function mesclar(base, novo){
   }
   return base;
 }
+const dinheiroFrete = t => { const x = String(t).trim(); const n = parseFloat(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x); return isFinite(n) && n >= 0 && n < 10000 ? Math.round(n * 100) / 100 : undefined; };
 const linhas = t => t.split('\n').map(s => s.trim()).filter(Boolean);
 const paragrafos = t => t.split(/\n\s*\n/).map(s => s.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
 
@@ -1197,7 +1198,7 @@ VIEWS.conteudo = async v => {
 
   v.innerHTML = cabecalho('Editar site', 'As mudanças aparecem no site assim que você salvar.', `<a class="btn btn-glass btn-sm" href="./" target="_blank" rel="noopener">Ver site</a>`) + `
   <div class="form-grid">
-    <nav class="form-nav" aria-label="Seções"><a href="#s-livro">Livro</a><a href="#s-venda">Preço e formatos</a><a href="#s-autor">Autor</a><a href="#s-contato">Contato e redes</a><a href="#s-faq">Dúvidas frequentes</a></nav>
+    <nav class="form-nav" aria-label="Seções"><a href="#s-livro">Livro</a><a href="#s-venda">Preço e formatos</a><a href="#s-autor">Autor</a><a href="#s-frete">Frete</a><a href="#s-contato">Contato e redes</a><a href="#s-faq">Dúvidas frequentes</a></nav>
     <form id="formConteudo" novalidate>
       <section class="card secao" id="s-livro"><h2>Livro</h2><p>Textos da vitrine, sinopse e temas.</p>
         <div class="campos">
@@ -1220,6 +1221,14 @@ VIEWS.conteudo = async v => {
         <div class="repetidor" id="repFormatos"></div>
         <button type="button" class="btn btn-glass btn-sm" id="addFormato" style="margin-top:.8rem">Adicionar formato</button>
         <label class="check" style="margin-top:1.2rem"><input type="checkbox" id="fGrupos" ${L.grupos?.ativo ? 'checked' : ''}>Mostrar o card "Igrejas e grupos" (sob consulta)</label>
+      </section>
+
+      <section class="card secao" id="s-frete"><h2>Frete</h2><p>Valor fixo por estado. Com o frete definido, o QR Code do Pix aparece para o cliente logo depois do pedido, já com o total.</p>
+        <div class="campos">
+          ${campo('fFreteDF', 'Frete para o Distrito Federal (R$)', String(C.frete?.estados?.DF ?? '').replace('.', ','), { attrs: 'inputmode="decimal" placeholder="Ex: 12,00"' })}
+          ${campo('fFreteOutros', 'Frete para os demais estados (R$)', String(C.frete?.outros ?? '').replace('.', ','), { attrs: 'inputmode="decimal" placeholder="Ex: 25,00"', dica: 'Deixe vazio para combinar o frete depois (sem QR Code na hora).' })}
+          ${campo('fFreteUF', 'Valores diferentes por estado (opcional)', Object.entries(C.frete?.estados || {}).filter(([u]) => u !== 'DF').map(([u, x]) => `${u}: ${String(x).replace('.', ',')}`).join('\n'), { full: true, area: true, dica: 'Um por linha, ex: GO: 18,00. Use 0 para frete grátis.', attrs: 'style="min-height:90px"' })}
+        </div>
       </section>
 
       <section class="card secao" id="s-autor"><h2>Autor</h2><p>Foto, apresentação e biografia.</p>
@@ -1310,6 +1319,12 @@ VIEWS.conteudo = async v => {
       preco: Math.max(0, Math.round((+$('.f-preco', el).value || 0) * 100) / 100), itens: linhas($('.f-itens', el).value), destaque: $('.f-dest', el).checked
     })).filter(f => f.nome);
     if (!formatos.length) problemas.push('Cadastre pelo menos um formato com nome.');
+    const freteNum = t => { if (!t) return null; const n = dinheiroFrete(t); return n; };
+    const fDF = freteNum(val('fFreteDF')), fOut = freteNum(val('fFreteOutros'));
+    if (val('fFreteDF') && fDF === undefined) problemas.push('Frete do DF inválido. Use só números, ex: 12,00');
+    if (val('fFreteOutros') && fOut === undefined) problemas.push('Frete dos demais estados inválido.');
+    const estados = {}; if (fDF !== null && fDF !== undefined) estados.DF = fDF;
+    linhas($('#fFreteUF').value).forEach(l => { const m = l.match(/^([A-Za-z]{2})\s*[:=-]\s*([\d.,]+)$/); if (!m) problemas.push(`Frete por estado: não entendi a linha "${l}". Use o formato GO: 18,00`); else { const n = dinheiroFrete(m[2]); if (n === undefined) problemas.push(`Valor inválido em "${l}".`); else estados[m[1].toUpperCase()] = n; } });
     const ficha = linhas(val('fFicha')).map(l => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; });
     if (ficha.some(x => !x)) problemas.push('Na ficha técnica, use "Nome: valor" em cada linha.');
     if (problemas.length) { erro.innerHTML = problemas.map(esc).join('<br>'); erro.hidden = false; erro.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -1335,6 +1350,7 @@ VIEWS.conteudo = async v => {
           redes: { instagram: val('fInsta'), youtube: val('fYoutube'), facebook: val('fFacebook') }
         },
         contato: { whatsapp: whats ? '55' + whats : '', email: val('fEmail'), pix: { chave: val('fPixChave'), nome: val('fPixNome'), cidade: val('fPixCidade') } },
+        frete: { estados, outros: fOut === undefined ? null : fOut },
         faq: $$('#repFaq .rep-item').map(el => [$('.q-p', el).value.trim(), $('.q-r', el).value.trim()]).filter(([p, r]) => p && r)
       };
       try {

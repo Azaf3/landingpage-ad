@@ -326,6 +326,21 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 @media (max-width:900px){.pedido-card{grid-template-columns:1fr}.resumo{border-left:0;border-top:1px solid var(--border);order:-1}}
 
 /* formulários */
+.pix-box{text-align:center;display:grid;gap:.9rem;justify-items:center}
+.pix-box .ok-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(155,208,138,.1);border:1px solid rgba(155,208,138,.35);color:var(--ok)}
+.pix-box .ok-ico svg{width:24px;height:24px}
+.pix-box h3{margin:0!important;font-size:1.35rem}
+.pix-box .pv{font-size:2.3rem;font-weight:500;letter-spacing:-.05em;line-height:1;color:var(--gold-2)}
+.pix-box .pv small{display:block;font-size:.85rem;letter-spacing:0;color:var(--text-3);font-weight:400;margin-top:.35rem}
+.pix-box .qr{width:min(230px,80vw);aspect-ratio:1;padding:12px;background:#fff;border-radius:16px;box-shadow:0 0 0 6px rgba(255,138,42,.08)}
+.pix-box .qr svg{width:100%;height:100%;display:block}
+.pix-box textarea{width:100%;height:74px;resize:none;background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);border-radius:12px;padding:.6rem .8rem;font:12.5px/1.4 ui-monospace,monospace;word-break:break-all}
+.pix-box .btn{width:100%;height:48px}
+.pix-box .passos-pix{list-style:none;text-align:left;display:grid;gap:.45rem;width:100%;font-size:.88rem;color:var(--text-2)}
+.pix-box .passos-pix li{display:flex;gap:.6rem}
+.pix-box .passos-pix b{color:var(--gold);font-weight:600}
+.pix-box .nota{font-size:.82rem;color:var(--text-3)}
+.pix-box .link{background:none;border:0;color:var(--gold);cursor:pointer;font-size:.9rem;padding:.4rem}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .field{display:flex;flex-direction:column;gap:.4rem}
 .field.full{grid-column:1/-1}
@@ -671,6 +686,8 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
   <div class="wrap">
     <article class="card pedido-card reveal">
       <div class="pedido-form">
+        <div id="pixBox" class="pix-box" hidden aria-live="polite"></div>
+        <div id="pedidoCampos">
         <h3>Seus dados para o pedido</h3>
         <form class="form" id="formPedido" novalidate>
           <div class="field full"><label for="pNome">Nome completo</label><input id="pNome" name="nome" autocomplete="name" maxlength="100" placeholder="Como devemos chamar você"><span class="err" role="alert"></span></div>
@@ -688,18 +705,19 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
           <button class="btn btn-primary" type="submit">Enviar pedido</button>
           <p class="form-note">Seus dados são usados apenas para este pedido.</p>
         </form>
+        </div>
       </div>
       <aside class="resumo">
         <h3>Resumo</h3>
         <div class="resumo-livro"><img id="resumoCapa" src="" alt="" width="64" height="114"><div><strong data-bind="livro.titulo"></strong><span data-bind="autor.nomeCurto"></span></div></div>
         <div class="linha"><span>Formato</span><b id="rFormato">-</b></div>
         <div class="linha"><span>Quantidade</span><b id="rQtd">1</b></div>
-        <div class="linha"><span>Frete</span><b>Na confirmação</b></div>
+        <div class="linha"><span id="rFreteRot">Frete</span><b id="rFrete">Informe o CEP</b></div>
         <div class="linha total"><span>Total</span><b id="rTotal">-</b></div>
         <ol class="passos">
           <li><span>1</span>Você envia o pedido com seus dados.</li>
-          <li><span>2</span>O autor confirma pagamento e envio com você.</li>
-          <li><span>3</span>O livro segue para o endereço informado.</li>
+          <li><span>2</span>Paga com Pix pelo QR Code que aparece na hora.</li>
+          <li><span>3</span>O autor confirma o pagamento e envia o livro.</li>
         </ol>
       </aside>
     </article>
@@ -796,6 +814,8 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 
 <script src="config.js"></script>
 <script src="conteudo.js"></script>
+<script src="pix.js"></script>
+<script src="qrcode.js"></script>
 <script>
 /* =========================================================
    1. CONTEÚDO
@@ -1038,7 +1058,7 @@ $('#pCep').addEventListener('input', async e => {
     if (!r.ok) throw new Error();
     const j = await r.json();
     if (j.erro) { field.classList.add('invalid'); $('.err', field).textContent = 'CEP não encontrado. Confira os números.'; return; }
-    $('#pCidade').value = `${j.localidade} / ${j.uf}`;
+    $('#pCidade').value = `${j.localidade} / ${j.uf}`; atualizaResumo();
     if (!$('#pEnd').value && j.logradouro) $('#pEnd').value = `${j.logradouro}, ${j.bairro ? j.bairro + ', ' : ''}`;
     $('#pEnd').focus();
   } catch { /* busca falhou: preenche manualmente */ }
@@ -1048,11 +1068,25 @@ $('#pCep').addEventListener('input', async e => {
    7. PEDIDO, NOVIDADES, CONTATO
    ========================================================= */
 const formatoAtual = () => CONTEUDO.livro.formatos.find(f => f.id === $('#pFormato').value) || CONTEUDO.livro.formatos[0];
+// Frete fixo por estado, configurado no painel (Editar site > Frete)
+const ufDe = cidade => (String(cidade || '').match(/([A-Za-z]{2})\s*$/) || [])[1]?.toUpperCase() || '';
+function freteDe(uf){
+  const t = CONTEUDO.frete || {}; if (!uf) return null;
+  const v = t.estados?.[uf] ?? t.outros;
+  return v === null || v === undefined || v === '' || !isFinite(+v) ? null : Math.round(+v * 100) / 100;
+}
 function atualizaResumo(){
   const f = formatoAtual(); const q = Math.max(1, +$('#pQtd').value || 1);
   $('#rFormato').textContent = f.nome; $('#rQtd').textContent = q;
-  const tot = $('#rTotal'); tot.textContent = f.preco ? brl(f.preco * q) : 'Na confirmação'; tot.style.fontSize = f.preco ? '' : '1.05rem';
+  const uf = ufDe($('#pCidade').value), fr = freteDe(uf), temTabela = !!(CONTEUDO.frete && (CONTEUDO.frete.outros != null || Object.keys(CONTEUDO.frete.estados || {}).length));
+  $('#rFreteRot').textContent = uf && fr !== null ? `Frete (${uf})` : 'Frete';
+  $('#rFrete').textContent = fr !== null ? (fr ? brl(fr) : 'Grátis') : (temTabela && !uf ? 'Informe o CEP' : 'Na confirmação');
+  const tot = $('#rTotal');
+  const valor = f.preco ? f.preco * q + (fr || 0) : 0;
+  tot.textContent = f.preco ? brl(valor) + (fr === null ? ' + frete' : '') : 'Na confirmação';
+  tot.style.fontSize = f.preco && fr !== null ? '' : '1.05rem';
 }
+$('#pCidade').addEventListener('input', atualizaResumo);
 $$('[data-qty]').forEach(b => b.addEventListener('click', () => { const i = $('#pQtd'); i.value = Math.min(50, Math.max(1, (+i.value || 1) + +b.dataset.qty)); atualizaResumo(); }));
 $('#pQtd').addEventListener('input', atualizaResumo);
 $('#pFormato').addEventListener('change', atualizaResumo);
@@ -1068,21 +1102,66 @@ formPedido.addEventListener('submit', async e => {
   if (!validar(formPedido)) return;
   const d = Object.fromEntries(new FormData(formPedido));
   const f = formatoAtual(); const qtd = +d.quantidade;
-  const pedido = { ...d, email: d.email?.trim() || null, quantidade: qtd, formato: f.nome, valor_unit: f.preco || null, total: f.preco ? f.preco * qtd : null, status: 'novo' };
+  const id = crypto.randomUUID ? crypto.randomUUID() : null;
+  const fr = freteDe(ufDe(d.cidade));
+  // Preço e frete são recalculados pelo banco; estes valores servem para mostrar o Pix
+  const pedido = { ...(id ? { id } : {}), ...d, email: d.email?.trim() || null, quantidade: qtd, formato: f.nome, valor_unit: f.preco || null, total: f.preco ? f.preco * qtd : null, frete: fr, status: 'novo' };
   await enviando($('button[type=submit]', formPedido), async () => {
     let registrado = true;
     try { await DB.insert('pedidos', pedido); } catch { registrado = false; }
-    // Se o banco falhar, o pedido ainda segue pela conversa com o autor
     if (!registrado && !linkChat()) { feedback(fb, 'error', 'Não foi possível registrar o pedido agora. Tente novamente em instantes ou use o formulário de contato.'); return; }
-    const msg = [`Olá! Quero adquirir *${CONTEUDO.livro.titulo}*.`, '', `Formato: ${f.nome}`, `Quantidade: ${qtd}`,
-      pedido.total ? `Total: ${brl(pedido.total)} + frete` : '', '', `Nome: ${d.nome}`, `Celular: ${d.telefone}`,
+    const ref = id ? 'PED' + id.replace(/-/g, '').slice(0, 8).toUpperCase() : '';
+    const totalPix = f.preco && fr !== null ? Math.round((f.preco * qtd + fr) * 100) / 100 : 0;
+    const pix = CONTEUDO.contato?.pix;
+    const msg = [`Olá! Quero adquirir *${CONTEUDO.livro.titulo}*.`, ref ? `Pedido: ${ref}` : '', '', `Formato: ${f.nome}`, `Quantidade: ${qtd}`,
+      pedido.total ? (fr !== null ? `Total: ${brl(totalPix)} (frete incluso)` : `Total: ${brl(pedido.total)} + frete`) : '', '', `Nome: ${d.nome}`, `Celular: ${d.telefone}`,
       `Endereço: ${d.endereco}, ${d.cidade}, CEP ${d.cep}`].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+
+    // Pedido registrado + valor fechado + chave Pix: mostra o QR Code na hora
+    if (registrado && totalPix > 0 && pix?.chave && window.LivroPix && window.qrcode) {
+      mostraPix({ total: totalPix, frete: fr, ref, pix, nome: d.nome });
+      formPedido.reset(); atualizaResumo();
+      return;
+    }
     formPedido.reset(); atualizaResumo();
     const link = linkChat(msg);
     if (link) { feedback(fb, 'ok', registrado ? 'Pedido registrado. Abrindo a conversa com o autor para confirmar pagamento e envio.' : 'Abrindo a conversa com o autor para concluir o pedido.'); setTimeout(() => window.open(link, '_blank', 'noopener'), 700); }
     else feedback(fb, 'ok', 'Pedido registrado. O autor vai entrar em contato pelo celular informado para confirmar pagamento e envio.');
   });
 });
+
+function mostraPix({ total, frete, ref, pix, nome }){
+  const codigo = window.LivroPix.brcode({ chave: pix.chave, nome: pix.nome, cidade: pix.cidade, valor: total, txid: ref });
+  let svg = '';
+  try { const qr = window.qrcode(0, 'M'); qr.addData(codigo); qr.make(); svg = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch { /* sem QR, fica o copia e cola */ }
+  const zap = linkChat(`Olá! Fiz o Pix de ${brl(total)} do pedido ${ref}${nome ? ' (' + nome + ')' : ''}. Segue o comprovante.`);
+  const box = $('#pixBox');
+  box.innerHTML = `
+    <span class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h3>Pedido registrado</h3>
+    <p class="pv">${brl(total)}<small>${frete ? 'Livros + frete de ' + brl(frete) : 'Frete grátis'} · Pedido ${esc(ref)}</small></p>
+    ${svg ? `<div class="qr" role="img" aria-label="QR Code do Pix no valor de ${brl(total)}">${svg}</div>` : ''}
+    <ol class="passos-pix">
+      <li><b>1</b>Abra o app do seu banco e escolha pagar com Pix.</li>
+      <li><b>2</b>Escaneie o QR Code ou copie o código abaixo.</li>
+      <li><b>3</b>Confira o recebedor: ${esc(pix.nome || '')}.</li>
+      <li><b>4</b>Envie o comprovante para o autor.</li>
+    </ol>
+    <label class="sr-only" for="pixCodigo">Pix copia e cola</label>
+    <textarea id="pixCodigo" readonly>${esc(codigo)}</textarea>
+    <button class="btn btn-primary" type="button" id="pixCopiar">Copiar código Pix</button>
+    ${zap ? `<a class="btn btn-glass" href="${esc(zap)}" target="_blank" rel="noopener">Enviar comprovante ao autor</a>` : ''}
+    <p class="nota">Assim que o pagamento for confirmado, o autor dá andamento ao envio.</p>
+    <button class="link" type="button" id="pixNovo">Fazer outro pedido</button>`;
+  $('#pedidoCampos').hidden = true; box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#pixCopiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(codigo); } catch { $('#pixCodigo').select(); document.execCommand('copy'); }
+    $('#pixCopiar').textContent = 'Código copiado';
+    setTimeout(() => { const b = $('#pixCopiar'); if (b) b.textContent = 'Copiar código Pix'; }, 2500);
+  };
+  $('#pixNovo').onclick = () => { box.hidden = true; box.innerHTML = ''; $('#pedidoCampos').hidden = false; $('#pNome').focus(); };
+}
 
 const formLead = $('#formLead'); limpaErro(formLead);
 formLead.addEventListener('submit', async e => {
