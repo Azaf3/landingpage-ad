@@ -370,6 +370,10 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
 .form .btn{grid-column:1/-1;width:100%;height:50px;margin-top:.3rem}
 .form-note{grid-column:1/-1;font-size:.82rem;color:var(--text-3);text-align:center}
+.form-note a,.aceite a{color:var(--text-2);text-decoration:underline;text-underline-offset:2px}
+.hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.aceite{display:flex;gap:.6rem;align-items:flex-start;font-size:.84rem!important;color:var(--text-2);cursor:pointer;line-height:1.45}
+.aceite input{width:18px!important;height:18px;flex-shrink:0;margin-top:.1rem;accent-color:var(--gold);padding:0!important}
 .feedback{grid-column:1/-1;display:none;padding:.85rem 1rem;border-radius:12px;font-size:.92rem}
 .feedback.show{display:block}
 .feedback.ok{background:rgba(155,208,138,.08);border:1px solid rgba(155,208,138,.3);color:var(--ok)}
@@ -752,6 +756,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
         <div id="pedidoCampos">
         <h3>Seus dados para o pedido</h3>
         <form class="form" id="formPedido" novalidate>
+          <div class="hp" aria-hidden="true"><label>Não preencha este campo<input name="empresa" tabindex="-1" autocomplete="off"></label></div>
           <div class="field full"><label for="pNome">Nome completo</label><input id="pNome" name="nome" autocomplete="name" maxlength="100" placeholder="Como devemos chamar você"><span class="err" role="alert"></span></div>
           <div class="field"><label for="pTel">Celular</label><input id="pTel" name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(61) 99999-9999" maxlength="15"><span class="err" role="alert"></span></div>
           <div class="field"><label for="pEmail">E-mail <em>(opcional)</em></label><input id="pEmail" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com"><span class="err" role="alert"></span></div>
@@ -765,7 +770,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
           </div>
           <div class="feedback" id="fbPedido" role="status" aria-live="polite"></div>
           <button class="btn btn-primary" type="submit">Enviar pedido</button>
-          <p class="form-note">Seus dados são usados apenas para este pedido.</p>
+          <p class="form-note">Seus dados são usados apenas para este pedido. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
         </form>
         </div>
       </div>
@@ -803,8 +808,10 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
       <h3>Receba as novidades do autor</h3>
       <p>Lançamentos, eventos e novos livros. Sem excesso de mensagens.</p>
       <form class="form" id="formLead" novalidate>
+        <div class="hp" aria-hidden="true"><label>Não preencha este campo<input name="empresa" tabindex="-1" autocomplete="off"></label></div>
         <div class="field"><label for="lNome" class="sr-only">Seu nome</label><input id="lNome" name="nome" placeholder="Seu nome" autocomplete="name" maxlength="100"><span class="err" role="alert"></span></div>
         <div class="field"><label for="lEmail" class="sr-only">Seu e-mail</label><input id="lEmail" name="email" type="email" placeholder="Seu e-mail" autocomplete="email" maxlength="120"><span class="err" role="alert"></span></div>
+        <div class="field consent"><label class="aceite"><input type="checkbox" id="lAceite" name="aceite">Aceito receber e-mails do autor e posso cancelar quando quiser. <a href="privacidade.html">Privacidade</a></label><span class="err" role="alert"></span></div>
         <div class="feedback" id="fbLead" role="status" aria-live="polite"></div>
         <button class="btn btn-primary" type="submit">Quero receber</button>
       </form>
@@ -827,6 +834,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
       </div>
       <div class="contato-form">
         <form class="form" id="formContato" novalidate>
+          <div class="hp" aria-hidden="true"><label>Não preencha este campo<input name="empresa" tabindex="-1" autocomplete="off"></label></div>
           <div class="field"><label for="cNome">Nome</label><input id="cNome" name="nome" autocomplete="name" maxlength="100"><span class="err" role="alert"></span></div>
           <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" name="email" type="email" autocomplete="email" maxlength="120"><span class="err" role="alert"></span></div>
           <div class="field full"><label for="cAssunto">Assunto</label>
@@ -834,6 +842,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
           <div class="field full"><label for="cMsg">Mensagem</label><textarea id="cMsg" name="mensagem" maxlength="2000"></textarea><span class="err" role="alert"></span></div>
           <div class="feedback" id="fbContato" role="status" aria-live="polite"></div>
           <button class="btn btn-primary" type="submit">Enviar mensagem</button>
+          <p class="form-note">Usamos seus dados só para responder. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
         </form>
       </div>
     </article>
@@ -860,7 +869,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
     <div class="foot-bottom">
       <span id="footEditora" hidden></span>
       <span>© <span id="ano"></span> <span data-bind="autor.nome">Anderson Vieira Rodrigues</span>. Todos os direitos reservados.</span>
-      <span class="foot-links"><a href="admin.html" class="area-autor" rel="nofollow">Área do autor</a><a href="#topo">Voltar ao topo ↑</a></span>
+      <span class="foot-links"><a href="privacidade.html">Privacidade</a><a href="admin.html" class="area-autor" rel="nofollow">Área do autor</a><a href="#topo">Voltar ao topo ↑</a></span>
     </div>
   </div>
 </footer>
@@ -940,7 +949,7 @@ const DB = {
         ...opcoes, signal: ctrl.signal,
         headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${CFG.supabaseAnonKey}`, 'Content-Type': 'application/json', ...(opcoes.headers || {}) }
       });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!r.ok) { const corpo = await r.text().catch(() => ''); const e = new Error(`HTTP ${r.status}`); e.limite = /limite_de_envios/.test(corpo); throw e; }
       return r.status === 204 || r.status === 201 ? null : r.json();
     } finally { clearTimeout(t); }
   },
@@ -1093,13 +1102,14 @@ const regras = {
   cidade: v => v.trim().length < 3 ? 'Informe cidade e estado.' : '',
   endereco: v => v.trim().length < 8 ? 'Informe rua, número e complemento.' : '',
   quantidade: v => { const n = +v; return !Number.isInteger(n) || n < 1 || n > 50 ? 'Entre 1 e 50. Para mais, use o contato.' : ''; },
-  mensagem: v => v.trim().length < 10 ? 'Escreva pelo menos 10 caracteres.' : ''
+  mensagem: v => v.trim().length < 10 ? 'Escreva pelo menos 10 caracteres.' : '',
+  aceite: (v, _, el) => el && !el.checked ? 'Marque para confirmar que aceita receber e-mails.' : ''
 };
 function validar(form, obrigEmail = false){
   let primeiro = null;
   $$('input,select,textarea', form).forEach(el => {
     const regra = regras[el.name]; if (!regra) return;
-    const erro = regra(el.value, el.name === 'email' ? obrigEmail : undefined);
+    const erro = regra(el.value, el.name === 'email' ? obrigEmail : undefined, el);
     const field = el.closest('.field');
     field.classList.toggle('invalid', !!erro);
     el.setAttribute('aria-invalid', !!erro);
@@ -1112,6 +1122,11 @@ function validar(form, obrigEmail = false){
 function limpaErro(form){
   form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f?.classList.contains('invalid')) { f.classList.remove('invalid'); e.target.removeAttribute('aria-invalid'); } });
 }
+// Anti-robô: campo isca preenchido ou envio rápido demais = robô (finge sucesso e não grava)
+const ABERTO_EM = Date.now();
+const ehRobo = form => !!(form.querySelector('[name=empresa]')?.value) || Date.now() - ABERTO_EM < 2500;
+const dadosDo = form => { const d = Object.fromEntries(new FormData(form)); delete d.empresa; delete d.aceite; return d; };
+const MSG_LIMITE = 'Recebemos muitos envios em pouco tempo. Aguarde alguns minutos e tente de novo.';
 function feedback(el, tipo, msg){ el.className = `feedback show ${tipo}`; el.textContent = msg; }
 async function enviando(btn, fn){
   const t = btn.textContent; btn.disabled = true; btn.textContent = 'Enviando...';
@@ -1180,7 +1195,8 @@ formPedido.addEventListener('submit', async e => {
   e.preventDefault();
   const fb = $('#fbPedido'); fb.className = 'feedback';
   if (!validar(formPedido)) return;
-  const d = Object.fromEntries(new FormData(formPedido));
+  if (ehRobo(formPedido)) { feedback(fb, 'ok', 'Pedido registrado.'); return; }
+  const d = dadosDo(formPedido);
   const f = formatoAtual(); const qtd = +d.quantidade;
   const id = crypto.randomUUID ? crypto.randomUUID() : null;
   const fr = freteDe(ufDe(d.cidade));
@@ -1188,7 +1204,7 @@ formPedido.addEventListener('submit', async e => {
   const pedido = { ...(id ? { id } : {}), ...d, email: d.email?.trim() || null, quantidade: qtd, formato: f.nome, valor_unit: f.preco || null, total: f.preco ? f.preco * qtd : null, frete: fr, status: 'novo' };
   await enviando($('button[type=submit]', formPedido), async () => {
     let registrado = true;
-    try { await DB.insert('pedidos', pedido); } catch { registrado = false; }
+    try { await DB.insert('pedidos', pedido); } catch (err) { if (err.limite) { feedback(fb, 'error', MSG_LIMITE); return; } registrado = false; }
     if (!registrado && !linkChat()) { feedback(fb, 'error', 'Não foi possível registrar o pedido agora. Tente novamente em instantes ou use o formulário de contato.'); return; }
     const ref = id ? 'PED' + id.replace(/-/g, '').slice(0, 8).toUpperCase() : '';
     const totalPix = f.preco && fr !== null ? Math.round((f.preco * qtd + fr) * 100) / 100 : 0;
@@ -1248,9 +1264,10 @@ formLead.addEventListener('submit', async e => {
   e.preventDefault();
   const fb = $('#fbLead'); fb.className = 'feedback';
   if (!validar(formLead, true)) return;
-  await enviando($('button', formLead), async () => {
-    try { await DB.insert('interessados', { ...Object.fromEntries(new FormData(formLead)), origem: 'novidades' }); formLead.reset(); feedback(fb, 'ok', 'Cadastro feito. Você vai receber as próximas novidades por e-mail.'); }
-    catch { feedback(fb, 'error', 'Não foi possível concluir o cadastro. Tente novamente em instantes.'); }
+  if (ehRobo(formLead)) { formLead.reset(); feedback(fb, 'ok', 'Cadastro feito.'); return; }
+  await enviando($('button[type=submit]', formLead), async () => {
+    try { await DB.insert('interessados', { ...dadosDo(formLead), origem: 'novidades' }); formLead.reset(); feedback(fb, 'ok', 'Cadastro feito. Você vai receber as próximas novidades por e-mail.'); }
+    catch (err) { feedback(fb, 'error', err.limite ? MSG_LIMITE : 'Não foi possível concluir o cadastro. Tente novamente em instantes.'); }
   });
 });
 
@@ -1259,9 +1276,10 @@ formContato.addEventListener('submit', async e => {
   e.preventDefault();
   const fb = $('#fbContato'); fb.className = 'feedback';
   if (!validar(formContato, true)) return;
+  if (ehRobo(formContato)) { formContato.reset(); feedback(fb, 'ok', 'Mensagem enviada.'); return; }
   await enviando($('button[type=submit]', formContato), async () => {
-    try { await DB.insert('mensagens', { ...Object.fromEntries(new FormData(formContato)), lida: false }); formContato.reset(); feedback(fb, 'ok', 'Mensagem enviada. A resposta chega no e-mail informado.'); }
-    catch { feedback(fb, 'error', 'Não foi possível enviar a mensagem. Tente novamente em instantes.'); }
+    try { await DB.insert('mensagens', { ...dadosDo(formContato), lida: false }); formContato.reset(); feedback(fb, 'ok', 'Mensagem enviada. A resposta chega no e-mail informado.'); }
+    catch (err) { feedback(fb, 'error', err.limite ? MSG_LIMITE : 'Não foi possível enviar a mensagem. Tente novamente em instantes.'); }
   });
 });
 
