@@ -361,6 +361,7 @@ select.input.sel-status{height:36px;padding:0 2.3rem 0 .8rem;font-size:.86rem;bo
 
 <script src="config.js"></script>
 <script src="conteudo.js"></script>
+<script src="pix.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -553,34 +554,42 @@ function reduzirImagem(arquivo, max){
    3. CONFIGURAÇÕES DO PAINEL (Pix, remetente, mensagens...)
    ========================================================= */
 const MSG_PADRAO = {
-  confirmado: 'Olá, {primeiro_nome}! Aqui é o Anderson Rodrigues. Recebi seu pedido de {quantidade} exemplar(es) de "{livro}".\n\nLivros: {valor_livros}\nFrete: {frete}\nTotal: {total}\n\nO pagamento pode ser feito por Pix:\nChave: {pix}\nNome: {recebedor}\n\nAssim que pagar, me envie o comprovante por aqui. Obrigado!',
+  confirmado: 'Olá, {primeiro_nome}! Aqui é o Anderson Rodrigues. Recebi seu pedido de {quantidade} exemplar(es) de "{livro}".\n\nLivros: {valor_livros}\nFrete: {frete}\nTotal: {total}\n\nPara pagar com Pix, abra este link (tem QR Code e código copia e cola):\n{link_pix}\n\nOu copie o código Pix abaixo e cole no app do banco:\n{pix_copia_cola}\n\nAssim que pagar, me envie o comprovante por aqui. Obrigado!',
   pago: 'Olá, {primeiro_nome}! Pagamento confirmado, muito obrigado. Já estou separando seu exemplar e aviso assim que for enviado.',
   enviado: 'Olá, {primeiro_nome}! Seu livro já foi enviado.\nCódigo de rastreio: {rastreio}\nAcompanhe em: {link_rastreio}',
   entregue: 'Olá, {primeiro_nome}! Vi que seu livro chegou. Espero que a leitura seja uma bênção. Se puder, depois me conte o que achou.',
   cancelado: 'Olá, {primeiro_nome}! Seu pedido foi cancelado. Se quiser retomar, é só me chamar por aqui.'
 };
 let CONF = {};
-const confPadrao = () => ({ pix: '', recebedor: '', remetente: '', custo: null, minimo: 10, som: true, mensagens: { ...MSG_PADRAO } });
+const confPadrao = () => ({ remetente: '', custo: null, minimo: 10, som: true, mensagens: { ...MSG_PADRAO } });
 async function carregaConf(){ CONF = { ...confPadrao(), ...(await API.doc('config')) }; CONF.mensagens = { ...MSG_PADRAO, ...(CONF.mensagens || {}) }; }
 
 let TITULO_LIVRO = window.CONTEUDO_PADRAO?.livro?.titulo || 'O Púlpito em Ruínas';
 let FORMATOS = window.CONTEUDO_PADRAO?.livro?.formatos || [];
+let PIX = window.CONTEUDO_PADRAO?.contato?.pix || {};
 async function carregaFormatos(){
-  try { const c = await API.conteudo(); if (c.livro?.formatos?.length) FORMATOS = c.livro.formatos; if (c.livro?.titulo) TITULO_LIVRO = c.livro.titulo; } catch { /* usa o padrão */ }
+  try { const c = await API.conteudo(); if (c.livro?.formatos?.length) FORMATOS = c.livro.formatos; if (c.livro?.titulo) TITULO_LIVRO = c.livro.titulo; if (c.contato?.pix?.chave) PIX = c.contato.pix; } catch { /* usa o padrão */ }
 }
+
+const pixPronto = p => !!(PIX.chave && p.total && (p.frete != null || !p.endereco));
+const refPedido = p => 'PED' + String(p.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase();
+const linkPix = p => pixPronto(p) ? `${new URL('pagar.html', location.href).href.split('#')[0]}?v=${totalGeral(p).toFixed(2)}&p=${refPedido(p)}` : '';
+const copiaCola = p => pixPronto(p) && window.LivroPix ? window.LivroPix.brcode({ chave: PIX.chave, nome: PIX.nome, cidade: PIX.cidade, valor: totalGeral(p), txid: refPedido(p) }) : '';
 
 function montaMensagem(p){
   const modelo = CONF.mensagens[p.status === 'novo' ? 'confirmado' : p.status] || CONF.mensagens.confirmado;
   const vals = {
     nome: p.nome, primeiro_nome: (p.nome || '').split(' ')[0], quantidade: p.quantidade, formato: p.formato, livro: TITULO_LIVRO,
     valor_livros: p.total ? brl(p.total) : 'a combinar', frete: p.frete != null ? brl(p.frete) : 'a combinar',
-    total: p.total ? brl(totalGeral(p)) + (p.frete == null ? ' + frete' : '') : 'a combinar',
-    pix: CONF.pix || '', recebedor: CONF.recebedor || '', rastreio: p.rastreio || '',
-    link_rastreio: p.rastreio ? 'https://rastreamento.correios.com.br/app/index.php' : ''
+    total: p.total ? brl(totalGeral(p)) + (p.frete == null && p.endereco ? ' + frete' : '') : 'a combinar',
+    pix: PIX.chave || '', recebedor: PIX.nome || '', rastreio: p.rastreio || '',
+    link_rastreio: p.rastreio ? 'https://rastreamento.correios.com.br/app/index.php' : '',
+    link_pix: linkPix(p), pix_copia_cola: copiaCola(p)
   };
-  return modelo.split('\n')
-    .filter(l => !/\{(\w+)\}/.test(l) || [...l.matchAll(/\{(\w+)\}/g)].every(m => vals[m[1]] !== '' && vals[m[1]] != null))
-    .map(l => l.replace(/\{(\w+)\}/g, (m, k) => k in vals ? vals[k] : m)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  // Um bloco (separado por linha em branco) some se algum campo dele estiver vazio
+  return modelo.split(/\n\s*\n/)
+    .filter(bl => [...bl.matchAll(/\{(\w+)\}/g)].every(m => !(m[1] in vals) || (vals[m[1]] !== '' && vals[m[1]] != null)))
+    .map(bl => bl.replace(/\{(\w+)\}/g, (m, k) => k in vals ? vals[k] : m)).join('\n\n').trim();
 }
 const linkWhats = (tel, texto) => { const d = soDigitos(tel); if (d.length < 10) return ''; return `https://wa.me/${d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(texto)}`; };
 
@@ -838,11 +847,13 @@ VIEWS.pedidos = async (v, opts = {}) => {
 
 function abrirMensagem(p){
   const texto = montaMensagem(p);
-  const semPix = (p.status === 'novo' || p.status === 'confirmado') && !CONF.pix;
+  const semPix = (p.status === 'novo' || p.status === 'confirmado') && !PIX.chave;
   const j = janela(`
     <h3>Mensagem para ${esc(p.nome.split(' ')[0])}</h3>
     <p style="margin-bottom:.8rem">Modelo para o status <b>${nomeDe(STATUS, p.status).toLowerCase()}</b>. Ajuste se quiser antes de enviar.</p>
-    ${semPix ? '<div class="msg info" style="margin-bottom:.8rem">Cadastre sua chave Pix em Configurações para ela entrar nesta mensagem.</div>' : ''}
+    ${semPix ? '<div class="msg info" style="margin-bottom:.8rem">Cadastre a chave Pix em Editar site, na parte de Contato, para o Pix entrar nesta mensagem.</div>' : ''}
+    ${(p.status === 'novo' || p.status === 'confirmado') && PIX.chave && !pixPronto(p) ? '<div class="msg info" style="margin-bottom:.8rem">Informe o frete em "Detalhes e edição" para a mensagem sair com o Pix no valor certo.</div>' : ''}
+    ${pixPronto(p) && (p.status === 'novo' || p.status === 'confirmado') ? `<p style="margin:-.3rem 0 .8rem;font-size:.84rem">Pix de <b>${brl(totalGeral(p))}</b> · <a href="${esc(linkPix(p))}" target="_blank" rel="noopener" style="color:var(--gold)">ver página de pagamento</a></p>` : ''}
     ${p.status === 'enviado' && !p.rastreio ? '<div class="msg info" style="margin-bottom:.8rem">Adicione o código de rastreio em "Detalhes e edição" para ele entrar na mensagem.</div>' : ''}
     <label class="lbl sr-only" for="txtMsg">Mensagem</label>
     <textarea class="input" id="txtMsg">${esc(texto)}</textarea>
@@ -1111,11 +1122,8 @@ VIEWS.config = async v => {
   const notifOk = 'Notification' in window;
   v.innerHTML = cabecalho('Configurações', 'Dados usados nas mensagens, etiquetas, estoque e financeiro. Só você vê isto.') + `
   <form id="fConf" novalidate>
-    <section class="card secao"><h2>Pagamento</h2><p>Entram na mensagem de confirmação do pedido.</p>
-      <div class="campos">
-        <div><label class="lbl" for="cPix">Chave Pix</label><input class="input" id="cPix" maxlength="100" value="${esc(CONF.pix)}" placeholder="CPF, e-mail, celular ou chave aleatória"></div>
-        <div><label class="lbl" for="cRec">Nome de quem recebe</label><input class="input" id="cRec" maxlength="100" value="${esc(CONF.recebedor)}" placeholder="Como aparece no app do banco"></div>
-      </div>
+    <section class="card secao"><h2>Pagamento</h2><p>A chave Pix fica em Editar site, na parte de Contato. Ela gera o QR Code e o copia e cola com o valor de cada pedido.</p>
+      <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap"><span class="badge">${PIX.chave ? 'Chave cadastrada: ' + esc(PIX.chave) : 'Nenhuma chave cadastrada'}</span><button type="button" class="btn btn-glass btn-sm" data-ir-conteudo>Alterar chave Pix</button></div>
     </section>
     <section class="card secao"><h2>Estoque e custos</h2><p>Para o alerta de estoque baixo e o cálculo de lucro.</p>
       <div class="campos">
@@ -1134,7 +1142,7 @@ VIEWS.config = async v => {
       </div>
     </section>
     <section class="card secao"><h2>Mensagens para o cliente</h2>
-      <p>Usadas no botão "Mensagem" de cada pedido. Pode usar: <span class="ph">{primeiro_nome}</span> <span class="ph">{quantidade}</span> <span class="ph">{livro}</span> <span class="ph">{valor_livros}</span> <span class="ph">{frete}</span> <span class="ph">{total}</span> <span class="ph">{pix}</span> <span class="ph">{recebedor}</span> <span class="ph">{rastreio}</span> <span class="ph">{link_rastreio}</span>. Linhas com um campo vazio somem sozinhas.</p>
+      <p>Usadas no botão "Mensagem" de cada pedido. Pode usar: <span class="ph">{primeiro_nome}</span> <span class="ph">{quantidade}</span> <span class="ph">{livro}</span> <span class="ph">{valor_livros}</span> <span class="ph">{frete}</span> <span class="ph">{total}</span> <span class="ph">{link_pix}</span> <span class="ph">{pix_copia_cola}</span> <span class="ph">{recebedor}</span> <span class="ph">{rastreio}</span> <span class="ph">{link_rastreio}</span>. Um bloco (separado por linha em branco) com campo vazio some sozinho.</p>
       <div class="campos">${[['confirmado','Confirmação (com Pix)'],['pago','Pagamento recebido'],['enviado','Enviado (com rastreio)'],['entregue','Entregue'],['cancelado','Cancelado']].map(([k, n]) => `
         <div class="full"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><label class="lbl" for="cm-${k}">${n}</label><button type="button" class="link restaurar" data-k="${k}">Restaurar padrão</button></div>
         <textarea class="input cm" id="cm-${k}" data-k="${k}" maxlength="1500" style="min-height:${k === 'confirmado' ? 220 : 90}px">${esc(M[k])}</textarea></div>`).join('')}</div>
@@ -1145,7 +1153,7 @@ VIEWS.config = async v => {
   const st = () => { if (!notifOk) return; $('#cNotifSt').textContent = { granted: 'Ativadas neste navegador.', denied: 'Bloqueadas. Libere nas configurações do navegador.', default: '' }[Notification.permission]; $('#cNotif').hidden = Notification.permission === 'granted'; };
   if (notifOk) { st(); $('#cNotif').onclick = async () => { try { await Notification.requestPermission(); } catch { /* ignora */ } st(); }; }
   $('#cTeste').onclick = () => { CONF.som = $('#cSom').checked; novoPedidoChegou({ nome: 'Cliente de teste', quantidade: 1, formato: 'Livro físico', teste: true }); };
-  v.addEventListener('click', e => { const r = e.target.closest('.restaurar'); if (r) { $('#cm-' + r.dataset.k).value = MSG_PADRAO[r.dataset.k]; $('#cSt').textContent = 'Alterações não salvas'; } });
+  v.addEventListener('click', e => { if (e.target.closest('[data-ir-conteudo]')) return abrir('conteudo'); const r = e.target.closest('.restaurar'); if (r) { $('#cm-' + r.dataset.k).value = MSG_PADRAO[r.dataset.k]; $('#cSt').textContent = 'Alterações não salvas'; } });
   $('#fConf').addEventListener('input', () => $('#cSt').textContent = 'Alterações não salvas');
   $('#fConf').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1153,7 +1161,7 @@ VIEWS.config = async v => {
     const custoTxt = $('#cCusto').value.trim(), custo = custoTxt ? dinheiroInput(custoTxt) : null, min = +$('#cMin').value;
     if (custoTxt && custo === null) { err.textContent = 'Custo inválido. Use só números, ex: 18,50'; err.hidden = false; return; }
     if (!Number.isInteger(min) || min < 0) { err.textContent = 'O aviso de estoque precisa ser um número inteiro.'; err.hidden = false; return; }
-    const dados = { pix: $('#cPix').value.trim(), recebedor: $('#cRec').value.trim(), custo, minimo: min, remetente: $('#cRem').value.trim(), som: $('#cSom').checked,
+    const dados = { custo, minimo: min, remetente: $('#cRem').value.trim(), som: $('#cSom').checked,
       mensagens: Object.fromEntries($$('.cm').map(t => [t.dataset.k, t.value.trim() || MSG_PADRAO[t.dataset.k]])) };
     await ocupado($('#fConf button[type=submit]'), async () => {
       try { await API.salvarDoc('config', dados); CONF = { ...confPadrao(), ...dados }; $('#cSt').textContent = 'Tudo salvo'; toast('Configurações salvas.'); atualizaContadores(); }
@@ -1180,7 +1188,7 @@ VIEWS.conteudo = async v => {
   const C = mesclar(structuredClone(window.CONTEUDO_PADRAO), await API.conteudo());
   const L = C.livro, A = C.autor, K = C.contato;
   A.redes = A.redes || {}; L.editora = L.editora || { nome: '', url: '' };
-  const capaAtual = L.capa || './og.jpg';
+  const capaAtual = L.capa || './capa-sm.jpg';
   const campo = (id, rotulo, valor, { tipo = 'text', full = false, area = false, dica = '', attrs = '' } = {}) => `
     <div class="${full ? 'full' : ''}"><label class="lbl" for="${id}">${rotulo}</label>
     ${area ? `<textarea class="input" id="${id}" ${attrs}>${esc(valor)}</textarea>` : `<input class="input" id="${id}" type="${tipo}" value="${esc(valor)}" ${attrs}>`}
@@ -1229,6 +1237,9 @@ VIEWS.conteudo = async v => {
         <div class="campos">
           ${campo('fWhats', 'WhatsApp (com DDD)', K.whatsapp.replace(/^55/, ''), { tipo: 'tel', dica: 'Só números, ex: 61991332886. Os pedidos abrem a conversa neste número.', attrs: 'inputmode="numeric"' })}
           ${campo('fEmail', 'E-mail', K.email, { tipo: 'email' })}
+          ${campo('fPixChave', 'Chave Pix', K.pix?.chave || '', { dica: 'Gera o QR Code e o copia e cola de cada pedido.', attrs: 'maxlength="77"' })}
+          ${campo('fPixNome', 'Nome no Pix', K.pix?.nome || '', { dica: 'Como aparece no app do banco.', attrs: 'maxlength="60"' })}
+          ${campo('fPixCidade', 'Cidade no Pix', K.pix?.cidade || 'Brasilia', { attrs: 'maxlength="30"' })}
           ${campo('fInsta', 'Instagram', A.redes.instagram || '', { tipo: 'url', attrs: 'placeholder="https://www.instagram.com/..."' })}
           ${campo('fYoutube', 'YouTube', A.redes.youtube || '', { tipo: 'url', attrs: 'placeholder="https://www.youtube.com/@..."' })}
           ${campo('fFacebook', 'Facebook', A.redes.facebook || '', { tipo: 'url', attrs: 'placeholder="https://www.facebook.com/..."' })}
@@ -1248,7 +1259,7 @@ VIEWS.conteudo = async v => {
   // imagens
   let novaCapa = null, novaFoto = null;
   const prevErro = (img, fallback) => img.onerror = () => { img.onerror = null; img.src = fallback; };
-  prevErro($('#prevCapa'), './og.jpg');
+  prevErro($('#prevCapa'), './capa-sm.jpg');
   const upload = (inp, prev, set) => inp.addEventListener('change', async () => {
     const f = inp.files[0]; if (!f) return;
     try { await reduzirImagem(f, 50); set(f); prev.src = URL.createObjectURL(f); sujo(); } catch (e) { toast(e.message, true); }
@@ -1322,13 +1333,13 @@ VIEWS.conteudo = async v => {
           bio: paragrafos($('#fBio').value), conviccao: val('fConviccao'), foto: A.foto && !A.foto.startsWith('data:') || !ONLINE ? (A.foto || '') : '',
           redes: { instagram: val('fInsta'), youtube: val('fYoutube'), facebook: val('fFacebook') }
         },
-        contato: { whatsapp: whats ? '55' + whats : '', email: val('fEmail') },
+        contato: { whatsapp: whats ? '55' + whats : '', email: val('fEmail'), pix: { chave: val('fPixChave'), nome: val('fPixNome'), cidade: val('fPixCidade') } },
         faq: $$('#repFaq .rep-item').map(el => [$('.q-p', el).value.trim(), $('.q-r', el).value.trim()]).filter(([p, r]) => p && r)
       };
       try {
         await API.salvarConteudo(dados);
         conteudoSujo = false; $('#savebar').classList.remove('sujo'); $('#saveStatus').textContent = 'Tudo salvo';
-        toast('Site atualizado.'); if (dados.livro.formatos?.length) FORMATOS = dados.livro.formatos; if (dados.livro.titulo) TITULO_LIVRO = dados.livro.titulo;
+        toast('Site atualizado.'); if (dados.livro.formatos?.length) FORMATOS = dados.livro.formatos; if (dados.livro.titulo) TITULO_LIVRO = dados.livro.titulo; PIX = dados.contato.pix;
       } catch (e3) {
         console.error(e3);
         toast(!ONLINE && e3.name === 'QuotaExceededError' ? 'Imagem grande demais para o modo demonstração.' : 'Não foi possível salvar. Tente novamente.', true);

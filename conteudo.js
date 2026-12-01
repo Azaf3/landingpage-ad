@@ -25,7 +25,8 @@ window.CONTEUDO_PADRAO = {
   },
   contato: {
     whatsapp: '5561991332886',      // só números com DDI
-    email: 'anderson.v.rodrigues10@gmail.com'
+    email: 'anderson.v.rodrigues10@gmail.com',
+    pix: { chave: '4a5eb7e5-96d3-4c68-877b-d91169ca2181', nome: 'Anderson Vieira Rodrigues', cidade: 'Brasilia' }
   },
   livro: {
     titulo: 'O Púlpito em Ruínas',
