@@ -1122,8 +1122,8 @@ formPedido.addEventListener('submit', async e => {
 
     // Pedido registrado + valor fechado + chave Pix: mostra o QR Code na hora
     if (registrado && totalPix > 0 && pix?.chave && window.LivroPix && window.qrcode) {
+      // O resumo continua mostrando o pedido feito; o formulário só limpa em "Fazer outro pedido"
       mostraPix({ total: totalPix, frete: fr, ref, pix, nome: d.nome });
-      formPedido.reset(); atualizaResumo();
       return;
     }
     formPedido.reset(); atualizaResumo();
@@ -1163,7 +1163,7 @@ function mostraPix({ total, frete, ref, pix, nome }){
     $('#pixCopiar').textContent = 'Código copiado';
     setTimeout(() => { const b = $('#pixCopiar'); if (b) b.textContent = 'Copiar código Pix'; }, 2500);
   };
-  $('#pixNovo').onclick = () => { box.hidden = true; box.innerHTML = ''; $('#pedidoCampos').hidden = false; $('#pNome').focus(); };
+  $('#pixNovo').onclick = () => { box.hidden = true; box.innerHTML = ''; formPedido.reset(); atualizaResumo(); $('#pedidoCampos').hidden = false; $('#pNome').focus(); };
 }
 
 const formLead = $('#formLead'); limpaErro(formLead);
