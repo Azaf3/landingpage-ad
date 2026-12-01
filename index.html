@@ -379,8 +379,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 /* =========================================================
    11. FAQ + NOVIDADES
    ========================================================= */
-.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:start}
-.faq-grid .sec-head{text-align:left;margin:0 0 1.5rem}
+.faq-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1.25rem,3vw,2rem);align-items:start}
 .faq{display:grid;gap:.6rem}
 .faq details{border-radius:var(--r);border:1px solid var(--border);background:var(--surface);transition:border-color .25s,background .25s}
 .faq details[open]{border-color:var(--border-2);background:var(--surface-2)}
@@ -750,14 +749,14 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
      FAQ + NOVIDADES
      ========================================================= -->
 <section id="duvidas" style="padding-top:0">
-  <div class="wrap faq-grid">
-    <div>
-      <div class="sec-head reveal">
-        <span class="kicker">Dúvidas</span>
-        <h2>Perguntas <span class="serif grad">frequentes</span></h2>
-      </div>
-      <div class="faq reveal" id="faq"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Dúvidas</span>
+      <h2>Perguntas <span class="serif grad">frequentes</span></h2>
+      <p>O essencial sobre pedido, pagamento e envio.</p>
     </div>
+    <div class="faq-grid">
+    <div class="faq reveal" id="faq"></div>
     <aside class="card news reveal d1" id="novidades">
       <div class="glow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
       <h3>Receba as novidades do autor</h3>
@@ -769,6 +768,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
         <button class="btn btn-primary" type="submit">Quero receber</button>
       </form>
     </aside>
+    </div>
   </div>
 </section>
 

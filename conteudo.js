@@ -64,7 +64,7 @@ window.CONTEUDO_PADRAO = {
   // null = frete combinado depois, sem QR Code na hora.
   frete: { estados: {}, outros: 19.9 },
   faq: [
-    ['Como faço meu pedido?', 'Preencha o formulário de pedido com seus dados e a quantidade desejada. O autor recebe o pedido e entra em contato para confirmar pagamento e envio.'],
+    ['Como faço meu pedido?', 'Preencha o formulário de pedido com seus dados. Ao enviar, aparece o QR Code do Pix com o valor do livro e do frete. Depois de pagar, envie o comprovante para o autor.'],
     ['Qual é a forma de pagamento?', 'O pagamento é por Pix. Ao enviar o pedido, o QR Code e o código copia e cola aparecem na hora, já com o valor do livro e do frete.'],
     ['Como é calculado o frete?', 'O frete é um valor fixo por estado e aparece no resumo do pedido assim que você informa o CEP.'],
     ['Posso comprar para minha igreja ou grupo de estudo?', 'Sim. Para pedidos em quantidade, use o formulário de contato e escolha o assunto "Compra em quantidade".'],
