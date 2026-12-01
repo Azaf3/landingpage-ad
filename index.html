@@ -559,7 +559,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
         <div class="show-body">
           <div class="show-cover">
             <div class="story" id="story">
-              <video id="heroVideo" muted loop playsinline preload="metadata" poster="video-poster.jpg" aria-label="Vídeo de apresentação do livro O Púlpito em Ruínas" width="548" height="960">
+              <video id="heroVideo" muted autoplay loop playsinline preload="auto" poster="video-poster.jpg" aria-label="Vídeo de apresentação do livro O Púlpito em Ruínas" width="548" height="960">
                 <source src="video.mp4" type="video/mp4">
               </video>
               <span class="story-bar" aria-hidden="true"><i id="storyProg"></i></span>
@@ -1251,8 +1251,9 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 (function(){
   const v = $('#heroVideo'), story = $('#story'), btn = $('#storyBtn'), prog = $('#storyProg');
   if (!v) return;
-  const semAuto = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
-  let pausadoPeloUsuario = !!semAuto, visivel = true;
+  // Vídeo mudo pode tocar sozinho em todos os navegadores; só respeita o modo economia de dados
+  const semAuto = !!navigator.connection?.saveData;
+  let pausadoPeloUsuario = semAuto, visivel = true;
   const icone = tocando => { btn.innerHTML = tocando
     ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'; btn.setAttribute('aria-label', tocando ? 'Pausar vídeo' : 'Reproduzir vídeo'); };
@@ -1266,7 +1267,8 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
   icone(false);
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visivel = e.isIntersecting; visivel ? tocar() : v.pause(); }, { threshold: .25 }).observe(story);
   document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : tocar());
-  tocar();
+  v.muted = true; tocar();
+  v.addEventListener('loadeddata', tocar, { once: true });
 })();
 
 /* =========================================================
