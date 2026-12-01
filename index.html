@@ -420,6 +420,9 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .foot-word{white-space:nowrap;font-size:clamp(2.2rem,9.5vw,8.4rem);font-weight:600;letter-spacing:-.06em;line-height:.85;text-align:center;margin-top:3rem;
   background:linear-gradient(180deg,rgba(255,236,200,.10),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
 .foot-bottom a{padding:.6rem 0}
+.foot-links{display:flex;gap:1.4rem;align-items:center}
+.area-autor{color:var(--text-3);opacity:.55;font-size:.8rem;transition:opacity .2s}
+.area-autor:hover,.area-autor:focus-visible{opacity:1;color:var(--text-2)}
 .foot-bottom{align-items:center;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.84rem;color:var(--text-3);margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);position:relative}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 
@@ -797,7 +800,7 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
     <div class="foot-bottom">
       <span id="footEditora" hidden></span>
       <span>© <span id="ano"></span> <span data-bind="autor.nome">Anderson Vieira Rodrigues</span>. Todos os direitos reservados.</span>
-      <a href="#topo">Voltar ao topo ↑</a>
+      <span class="foot-links"><a href="admin.html" class="area-autor" rel="nofollow">Área do autor</a><a href="#topo">Voltar ao topo ↑</a></span>
     </div>
   </div>
 </footer>
