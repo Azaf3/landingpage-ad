@@ -63,6 +63,8 @@ window.CONTEUDO_PADRAO = {
   // Frete fixo por estado (R$). 'outros' vale para os estados não listados.
   // null = frete combinado depois, sem QR Code na hora.
   frete: { estados: {}, outros: 19.9 },
+  // Retirada com o autor (sem frete). local: texto opcional mostrado no pedido.
+  retirada: { ativo: true, local: '' },
   faq: [
     ['Como faço meu pedido?', 'Preencha o formulário de pedido com seus dados. Ao enviar, aparece o QR Code do Pix com o valor do livro e do frete. Depois de pagar, envie o comprovante para o autor.'],
     ['Qual é a forma de pagamento?', 'O pagamento é por Pix. Ao enviar o pedido, o QR Code e o código copia e cola aparecem na hora, já com o valor do livro e do frete.'],

@@ -559,6 +559,7 @@ const MSG_PADRAO = {
   pago: 'Olá, {primeiro_nome}! Pagamento confirmado, muito obrigado. Já estou separando seu exemplar e aviso assim que for enviado.',
   enviado: 'Olá, {primeiro_nome}! Seu livro já foi enviado.\nCódigo de rastreio: {rastreio}\nAcompanhe em: {link_rastreio}',
   entregue: 'Olá, {primeiro_nome}! Vi que seu livro chegou. Espero que a leitura seja uma bênção. Se puder, depois me conte o que achou.',
+  retirada: 'Olá, {primeiro_nome}! Pagamento confirmado, muito obrigado. Seu exemplar já está separado. Qual o melhor dia e horário para você retirar?',
   cancelado: 'Olá, {primeiro_nome}! Seu pedido foi cancelado. Se quiser retomar, é só me chamar por aqui.'
 };
 let CONF = {};
@@ -578,10 +579,11 @@ const linkPix = p => pixPronto(p) ? `${new URL('pagar.html', location.href).href
 const copiaCola = p => pixPronto(p) && window.LivroPix ? window.LivroPix.brcode({ chave: PIX.chave, nome: PIX.nome, cidade: PIX.cidade, valor: totalGeral(p), txid: refPedido(p) }) : '';
 
 function montaMensagem(p){
-  const modelo = CONF.mensagens[p.status === 'novo' ? 'confirmado' : p.status] || CONF.mensagens.confirmado;
+  const ret = p.entrega === 'retirada';
+  const modelo = (ret && p.status === 'pago' && CONF.mensagens.retirada) || CONF.mensagens[p.status === 'novo' ? 'confirmado' : p.status] || CONF.mensagens.confirmado;
   const vals = {
     nome: p.nome, primeiro_nome: (p.nome || '').split(' ')[0], quantidade: p.quantidade, formato: p.formato, livro: TITULO_LIVRO,
-    valor_livros: p.total ? brl(p.total) : 'a combinar', frete: p.frete != null ? brl(p.frete) : 'a combinar',
+    valor_livros: p.total ? brl(p.total) : 'a combinar', frete: ret ? 'sem frete (retirada com o autor)' : p.frete != null ? brl(p.frete) : 'a combinar',
     total: p.total ? brl(totalGeral(p)) + (p.frete == null && p.endereco ? ' + frete' : '') : 'a combinar',
     pix: PIX.chave || '', recebedor: PIX.nome || '', rastreio: p.rastreio || '',
     link_rastreio: p.rastreio ? 'https://rastreamento.correios.com.br/app/index.php' : '',
@@ -690,7 +692,7 @@ VIEWS.geral = async v => {
   const exemplares = vendidos.reduce((s, p) => s + (+p.quantidade || 0), 0);
   const receita = vendidos.reduce((s, p) => s + (+p.total || 0), 0);
   const novos = pedidos.filter(p => p.status === 'novo');
-  const aEnviar = pedidos.filter(p => p.status === 'pago' && (p.canal || 'site') === 'site' && p.endereco);
+  const aEnviar = pedidos.filter(p => p.status === 'pago' && (p.canal || 'site') === 'site' && (p.endereco || p.entrega === 'retirada'));
   const estoque = saldo(movs);
   const pSite = pPer.filter(p => (p.canal || 'site') === 'site').length;
   const conv = vPer.length ? (pSite / vPer.length * 100).toFixed(1).replace('.', ',') : '0';
@@ -715,7 +717,7 @@ VIEWS.geral = async v => {
 
   const alertas = [];
   if (novos.length) alertas.push(`<div class="alerta"><span><b>${novos.length}</b> pedido${novos.length > 1 ? 's' : ''} novo${novos.length > 1 ? 's' : ''} esperando confirmação.</span><button class="btn btn-primary btn-sm" data-ir="pedidos" data-f="novo">Ver pedidos</button></div>`);
-  if (aEnviar.length) alertas.push(`<div class="alerta"><span><b>${aEnviar.length}</b> pedido${aEnviar.length > 1 ? 's' : ''} pago${aEnviar.length > 1 ? 's' : ''} aguardando envio.</span><button class="btn btn-glass btn-sm" data-ir="pedidos" data-f="pago">Ver</button></div>`);
+  if (aEnviar.length) alertas.push(`<div class="alerta"><span><b>${aEnviar.length}</b> pedido${aEnviar.length > 1 ? 's' : ''} pago${aEnviar.length > 1 ? 's' : ''} aguardando envio ou retirada.</span><button class="btn btn-glass btn-sm" data-ir="pedidos" data-f="pago">Ver</button></div>`);
   if (movs.length && estoque <= (+CONF.minimo || 0)) alertas.push(`<div class="alerta aviso"><span>Estoque baixo: <b>${num(estoque)}</b> exemplar${estoque === 1 ? '' : 'es'} em mãos.</span><button class="btn btn-glass btn-sm" data-ir="estoque">Ver estoque</button></div>`);
 
   v.innerHTML = cabecalho('Visão geral', `Resumo dos últimos ${nomePer === 'tudo' ? 'tempos (todo o período)' : nomePer}.`, seletorPeriodo(periodoGeral, 'perGeral')) + `
@@ -786,7 +788,7 @@ VIEWS.pedidos = async (v, opts = {}) => {
     $('#lista').innerHTML = vis.length ? vis.map(p => `
       <article class="card item" data-id="${esc(p.id)}">
         <div class="item-main"><strong><input type="checkbox" class="sel" aria-label="Selecionar pedido de ${esc(p.nome)}" ${selecionados.has(p.id) ? 'checked' : ''}>${esc(p.nome)}</strong>
-          <div class="item-meta"><span>${dataHora(p.criado_em)}</span><span>${esc(p.quantidade)}x ${esc(p.formato)}</span><span class="badge">${nomeDe(CANAIS, p.canal || 'site')}</span>${p.cidade ? `<span>${esc(p.cidade)}</span>` : ''}
+          <div class="item-meta"><span>${dataHora(p.criado_em)}</span><span>${esc(p.quantidade)}x ${esc(p.formato)}</span><span class="badge">${nomeDe(CANAIS, p.canal || 'site')}</span>${p.entrega === 'retirada' ? '<span class="badge">Retirada</span>' : ''}${p.cidade ? `<span>${esc(p.cidade)}</span>` : ''}
           <span class="valor">${p.total ? brl(totalGeral(p)) + (p.frete == null && (p.canal || 'site') === 'site' ? ' + frete' : '') : 'Valor a combinar'}</span>${p.pagamento ? `<span>${nomeDe(PAGAMENTOS, p.pagamento)}</span>` : ''}${p.rastreio ? `<span>Rastreio ${esc(p.rastreio)}</span>` : ''}</div></div>
         <div class="item-actions">
           <select class="input sel-status" aria-label="Status do pedido de ${esc(p.nome)}">${opcoes(STATUS, p.status)}</select>
@@ -797,6 +799,7 @@ VIEWS.pedidos = async (v, opts = {}) => {
             <dl>
               ${p.telefone ? `<dt>Celular</dt><dd>${esc(p.telefone)}</dd>` : ''}
               ${p.email ? `<dt>E-mail</dt><dd>${esc(p.email)}</dd>` : ''}
+              ${p.entrega === 'retirada' ? '<dt>Entrega</dt><dd>Retirada com o autor</dd>' : ''}
               ${p.endereco ? `<dt>Endereço</dt><dd>${esc(p.endereco)}, ${esc(p.cidade || '')}${p.cep ? ', CEP ' + esc(p.cep) : ''}</dd>` : ''}
               <dt>Livros</dt><dd>${p.valor_unit ? `${esc(p.quantidade)} x ${brl(p.valor_unit)} = ${brl(p.total)}` : '-'}</dd>
               ${p.pago_em ? `<dt>Pago em</dt><dd>${dataHora(p.pago_em)}</dd>` : ''}${p.enviado_em ? `<dt>Enviado em</dt><dd>${dataHora(p.enviado_em)}</dd>` : ''}${p.entregue_em ? `<dt>Entregue em</dt><dd>${dataHora(p.entregue_em)}</dd>` : ''}
@@ -858,7 +861,7 @@ VIEWS.pedidos = async (v, opts = {}) => {
     desenha(); atualizaSel(); atualizaContadores();
     toast(falhas ? `${alvo.length - falhas} excluído(s). ${falhas} não puderam ser excluídos.` : `${alvo.length} pedido${alvo.length > 1 ? 's excluídos' : ' excluído'}.`, !!falhas);
   };
-  $('#csvPed').onclick = () => baixarCSV('pedidos.csv', lista, ['criado_em','nome','telefone','email','canal','formato','quantidade','valor_unit','total','frete','pagamento','status','rastreio','cep','cidade','endereco','pago_em','enviado_em','entregue_em','obs']);
+  $('#csvPed').onclick = () => baixarCSV('pedidos.csv', lista, ['criado_em','nome','telefone','email','canal','entrega','formato','quantidade','valor_unit','total','frete','pagamento','status','rastreio','cep','cidade','endereco','pago_em','enviado_em','entregue_em','obs']);
 };
 
 function abrirMensagem(p){
@@ -1159,7 +1162,7 @@ VIEWS.config = async v => {
     </section>
     <section class="card secao"><h2>Mensagens para o cliente</h2>
       <p>Usadas no botão "Mensagem" de cada pedido. Pode usar: <span class="ph">{primeiro_nome}</span> <span class="ph">{quantidade}</span> <span class="ph">{livro}</span> <span class="ph">{valor_livros}</span> <span class="ph">{frete}</span> <span class="ph">{total}</span> <span class="ph">{link_pix}</span> <span class="ph">{pix_copia_cola}</span> <span class="ph">{recebedor}</span> <span class="ph">{rastreio}</span> <span class="ph">{link_rastreio}</span>. Um bloco (separado por linha em branco) com campo vazio some sozinho.</p>
-      <div class="campos">${[['confirmado','Confirmação (com Pix)'],['pago','Pagamento recebido'],['enviado','Enviado (com rastreio)'],['entregue','Entregue'],['cancelado','Cancelado']].map(([k, n]) => `
+      <div class="campos">${[['confirmado','Confirmação (com Pix)'],['pago','Pagamento recebido'],['retirada','Pagamento recebido (retirada)'],['enviado','Enviado (com rastreio)'],['entregue','Entregue'],['cancelado','Cancelado']].map(([k, n]) => `
         <div class="full"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><label class="lbl" for="cm-${k}">${n}</label><button type="button" class="link restaurar" data-k="${k}">Restaurar padrão</button></div>
         <textarea class="input cm" id="cm-${k}" data-k="${k}" maxlength="1500" style="min-height:${k === 'confirmado' ? 220 : 90}px">${esc(M[k])}</textarea></div>`).join('')}</div>
     </section>
@@ -1243,6 +1246,10 @@ VIEWS.conteudo = async v => {
           ${campo('fFreteDF', 'Frete para o Distrito Federal (R$)', String(C.frete?.estados?.DF ?? '').replace('.', ','), { attrs: 'inputmode="decimal" placeholder="Ex: 12,00"' })}
           ${campo('fFreteOutros', 'Frete para os demais estados (R$)', String(C.frete?.outros ?? '').replace('.', ','), { attrs: 'inputmode="decimal" placeholder="Ex: 25,00"', dica: 'Deixe vazio para combinar o frete depois (sem QR Code na hora).' })}
           ${campo('fFreteUF', 'Valores diferentes por estado (opcional)', Object.entries(C.frete?.estados || {}).filter(([u]) => u !== 'DF').map(([u, x]) => `${u}: ${String(x).replace('.', ',')}`).join('\n'), { full: true, area: true, dica: 'Um por linha, ex: GO: 18,00. Use 0 para frete grátis.', attrs: 'style="min-height:90px"' })}
+        </div>
+        <label class="check" style="margin-top:1.2rem"><input type="checkbox" id="fRetirada" ${C.retirada?.ativo !== false ? 'checked' : ''}>Permitir retirar o livro com o autor (sem frete)</label>
+        <div class="campos" style="margin-top:.8rem">
+          ${campo('fRetiradaLocal', 'Onde retirar (opcional)', C.retirada?.local || '', { full: true, attrs: 'maxlength="120" placeholder="Ex: Igreja tal, Gama / DF"', dica: 'Aparece para o leitor quando ele escolhe retirar. Vazio: o local é combinado depois.' })}
         </div>
       </section>
 
@@ -1366,6 +1373,7 @@ VIEWS.conteudo = async v => {
         },
         contato: { whatsapp: whats ? '55' + whats : '', email: val('fEmail'), pix: { chave: val('fPixChave'), nome: val('fPixNome'), cidade: val('fPixCidade') } },
         frete: { estados, outros: fOut === undefined ? null : fOut },
+        retirada: { ativo: $('#fRetirada').checked, local: val('fRetiradaLocal') },
         faq: $$('#repFaq .rep-item').map(el => [$('.q-p', el).value.trim(), $('.q-r', el).value.trim()]).filter(([p, r]) => p && r)
       };
       try {

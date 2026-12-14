@@ -370,6 +370,17 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
 .qty input{border:0!important;border-radius:0!important;text-align:center;box-shadow:none!important;-moz-appearance:textfield}
 .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
 .form .btn{grid-column:1/-1;width:100%;height:50px;margin-top:.3rem}
+.field[hidden]{display:none}
+.entrega{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;border:0;padding:0;margin:0;min-width:0}
+.entrega legend{font-size:.84rem;color:var(--text-2);margin-bottom:.4rem;padding:0}
+.entrega label{position:relative;display:flex;flex-direction:column;gap:.15rem;cursor:pointer;background:var(--bg);border:1px solid var(--border-2);border-radius:12px;padding:.75rem .95rem .75rem 2.5rem;transition:border-color .2s,background .2s}
+.entrega label b{font-weight:500;font-size:.95rem;color:var(--text)}
+.entrega label span{font-size:.8rem;color:var(--text-3)}
+.entrega input{position:absolute;left:.95rem;top:.95rem;width:16px;height:16px;accent-color:var(--gold);margin:0}
+.entrega label:has(input:checked){border-color:rgba(232,173,76,.6);background:rgba(232,173,76,.06)}
+.entrega label:has(input:focus-visible){box-shadow:0 0 0 4px rgba(232,173,76,.12)}
+.retirada-nota{grid-column:1/-1;font-size:.86rem;color:var(--text-2);background:rgba(232,173,76,.06);border:1px solid rgba(232,173,76,.2);border-radius:12px;padding:.75rem .95rem}
+@media (max-width:420px){.entrega{grid-template-columns:1fr}}
 .form-note{grid-column:1/-1;font-size:.82rem;color:var(--text-3);text-align:center}
 .form-note a,.aceite a{color:var(--text-2);text-decoration:underline;text-underline-offset:2px}
 .hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
@@ -761,9 +772,15 @@ section{position:relative;padding:clamp(5rem,10vw,8rem) 0}
           <div class="field full"><label for="pNome">Nome completo</label><input id="pNome" name="nome" autocomplete="name" maxlength="100" placeholder="Como devemos chamar você"><span class="err" role="alert"></span></div>
           <div class="field"><label for="pTel">Celular</label><input id="pTel" name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(61) 99999-9999" maxlength="15"><span class="err" role="alert"></span></div>
           <div class="field"><label for="pEmail">E-mail <em>(opcional)</em></label><input id="pEmail" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com"><span class="err" role="alert"></span></div>
-          <div class="field"><label for="pCep">CEP</label><input id="pCep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><span class="err" role="alert"></span></div>
-          <div class="field"><label for="pCidade">Cidade / UF</label><input id="pCidade" name="cidade" autocomplete="address-level2" maxlength="80"><span class="err" role="alert"></span></div>
-          <div class="field full"><label for="pEnd">Endereço com número e complemento</label><input id="pEnd" name="endereco" autocomplete="street-address" maxlength="160"><span class="err" role="alert"></span></div>
+          <fieldset class="entrega full" id="fEntrega" style="grid-column:1/-1">
+            <legend>Como você quer receber</legend>
+            <label><input type="radio" name="entrega" value="envio" checked><b>Receber em casa</b><span id="entregaEnvioDesc">Envio pelos Correios</span></label>
+            <label><input type="radio" name="entrega" value="retirada"><b>Retirar com o autor</b><span>Sem frete</span></label>
+          </fieldset>
+          <p class="retirada-nota" id="retiradaNota" hidden></p>
+          <div class="field end-field"><label for="pCep">CEP</label><input id="pCep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><span class="err" role="alert"></span></div>
+          <div class="field end-field"><label for="pCidade">Cidade / UF</label><input id="pCidade" name="cidade" autocomplete="address-level2" maxlength="80"><span class="err" role="alert"></span></div>
+          <div class="field full end-field"><label for="pEnd">Endereço com número e complemento</label><input id="pEnd" name="endereco" autocomplete="street-address" maxlength="160"><span class="err" role="alert"></span></div>
           <div class="field" id="fFormato"><label for="pFormato">Formato</label><select id="pFormato" name="formato"></select></div>
           <div class="field"><label for="pQtd">Quantidade</label>
             <div class="qty"><button type="button" data-qty="-1" aria-label="Diminuir quantidade">−</button><input id="pQtd" name="quantidade" type="number" min="1" max="50" value="1" inputmode="numeric"><button type="button" data-qty="1" aria-label="Aumentar quantidade">+</button></div>
@@ -1061,7 +1078,7 @@ function render(){
   if (livro.formatos.length < 2) $('#fFormato').hidden = true;
   const menor = Math.min(...livro.formatos.map(f => f.preco || Infinity));
   $('#ctaPreco').textContent = isFinite(menor) ? `${brl(menor)} + frete` : livro.subtitulo;
-  atualizaResumo();
+  atualizaEntrega();
 
   // FAQ
   $('#faq').innerHTML = faq.map(([p, r], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(p)}<i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 1v10M1 6h10"/></svg></i></summary><p>${esc(r)}</p></details>`).join('');
@@ -1109,7 +1126,7 @@ const regras = {
 function validar(form, obrigEmail = false){
   let primeiro = null;
   $$('input,select,textarea', form).forEach(el => {
-    const regra = regras[el.name]; if (!regra) return;
+    const regra = regras[el.name]; if (!regra || el.closest('[hidden]')) return;
     const erro = regra(el.value, el.name === 'email' ? obrigEmail : undefined, el);
     const field = el.closest('.field');
     field.classList.toggle('invalid', !!erro);
@@ -1171,9 +1188,29 @@ function freteDe(uf){
   const v = t.estados?.[uf] ?? t.outros;
   return v === null || v === undefined || v === '' || !isFinite(+v) ? null : Math.round(+v * 100) / 100;
 }
+// Retirada com o autor: sem endereço e sem frete (pode ser desligada no painel)
+const retiradaAtiva = () => CONTEUDO.retirada?.ativo !== false;
+const ehRetirada = () => retiradaAtiva() && $("#formPedido").querySelector('[name=entrega]:checked')?.value === 'retirada';
+function atualizaEntrega(){
+  $('#fEntrega').hidden = !retiradaAtiva();
+  if (!retiradaAtiva()) $("#formPedido").querySelector('[name=entrega][value=envio]').checked = true;
+  const ret = ehRetirada();
+  $$('.end-field', $('#formPedido')).forEach(el => { el.hidden = ret; el.classList.remove('invalid'); });
+  const local = String(CONTEUDO.retirada?.local || '').trim();
+  $('#retiradaNota').textContent = local ? `Retirada: ${local}. O dia e o horário são combinados com o autor.` : 'O local, o dia e o horário da retirada são combinados com o autor.';
+  $('#retiradaNota').hidden = !ret;
+  const fo = CONTEUDO.frete?.outros, uniforme = fo != null && fo !== '' && !Object.keys(CONTEUDO.frete?.estados || {}).length;
+  $('#entregaEnvioDesc').textContent = uniforme ? (+fo ? `Frete de ${brl(+fo)}` : 'Frete grátis') : 'Frete conforme o estado';
+  atualizaResumo();
+}
 function atualizaResumo(){
   const f = formatoAtual(); const q = Math.max(1, +$('#pQtd').value || 1);
   $('#rFormato').textContent = f.nome; $('#rQtd').textContent = q;
+  if (ehRetirada()) {
+    $('#rFreteRot').textContent = 'Entrega'; $('#rFrete').textContent = 'Retirada, sem frete';
+    const tot = $('#rTotal'); tot.textContent = f.preco ? brl(f.preco * q) : 'Na confirmação'; tot.style.fontSize = f.preco ? '' : '1.05rem';
+    return;
+  }
   const uf = ufDe($('#pCidade').value), fr = freteDe(uf), temTabela = !!(CONTEUDO.frete && (CONTEUDO.frete.outros != null || Object.keys(CONTEUDO.frete.estados || {}).length));
   $('#rFreteRot').textContent = uf && fr !== null ? `Frete (${uf})` : 'Frete';
   $('#rFrete').textContent = fr !== null ? (fr ? brl(fr) : 'Grátis') : (temTabela && !uf ? 'Informe o CEP' : 'Na confirmação');
@@ -1183,6 +1220,7 @@ function atualizaResumo(){
   tot.style.fontSize = f.preco && fr !== null ? '' : '1.05rem';
 }
 $('#pCidade').addEventListener('input', atualizaResumo);
+$$('[name=entrega]').forEach(el => el.addEventListener('change', atualizaEntrega));
 $$('[data-qty]').forEach(b => b.addEventListener('click', () => { const i = $('#pQtd'); i.value = Math.min(50, Math.max(1, (+i.value || 1) + +b.dataset.qty)); atualizaResumo(); }));
 $('#pQtd').addEventListener('input', atualizaResumo);
 $('#pFormato').addEventListener('change', atualizaResumo);
@@ -1200,7 +1238,10 @@ formPedido.addEventListener('submit', async e => {
   const d = dadosDo(formPedido);
   const f = formatoAtual(); const qtd = +d.quantidade;
   const id = crypto.randomUUID ? crypto.randomUUID() : null;
-  const fr = freteDe(ufDe(d.cidade));
+  const ret = ehRetirada();
+  if (ret) { d.cep = null; d.cidade = null; d.endereco = null; }
+  d.entrega = ret ? 'retirada' : 'envio';
+  const fr = ret ? 0 : freteDe(ufDe(d.cidade));
   // Preço e frete são recalculados pelo banco; estes valores servem para mostrar o Pix
   const pedido = { ...(id ? { id } : {}), ...d, email: d.email?.trim() || null, quantidade: qtd, formato: f.nome, valor_unit: f.preco || null, total: f.preco ? f.preco * qtd : null, frete: fr, status: 'novo' };
   await enviando($('button[type=submit]', formPedido), async () => {
@@ -1211,23 +1252,23 @@ formPedido.addEventListener('submit', async e => {
     const totalPix = f.preco && fr !== null ? Math.round((f.preco * qtd + fr) * 100) / 100 : 0;
     const pix = CONTEUDO.contato?.pix;
     const msg = [`Olá! Quero adquirir *${CONTEUDO.livro.titulo}*.`, ref ? `Pedido: ${ref}` : '', '', `Formato: ${f.nome}`, `Quantidade: ${qtd}`,
-      pedido.total ? (fr !== null ? `Total: ${brl(totalPix)} (frete incluso)` : `Total: ${brl(pedido.total)} + frete`) : '', '', `Nome: ${d.nome}`, `Celular: ${d.telefone}`,
-      `Endereço: ${d.endereco}, ${d.cidade}, CEP ${d.cep}`].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+      pedido.total ? (ret ? `Total: ${brl(totalPix)}` : fr !== null ? `Total: ${brl(totalPix)} (frete incluso)` : `Total: ${brl(pedido.total)} + frete`) : '', '', `Nome: ${d.nome}`, `Celular: ${d.telefone}`,
+      ret ? 'Entrega: vou retirar com o autor' : `Endereço: ${d.endereco}, ${d.cidade}, CEP ${d.cep}`].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
 
     // Pedido registrado + valor fechado + chave Pix: mostra o QR Code na hora
     if (registrado && totalPix > 0 && pix?.chave && window.LivroPix && window.qrcode) {
       // O resumo continua mostrando o pedido feito; o formulário só limpa em "Fazer outro pedido"
-      mostraPix({ total: totalPix, frete: fr, ref, pix, nome: d.nome });
+      mostraPix({ total: totalPix, frete: fr, ref, pix, nome: d.nome, retirada: ret });
       return;
     }
-    formPedido.reset(); atualizaResumo();
+    formPedido.reset(); atualizaEntrega();
     const link = linkChat(msg);
     if (link) { feedback(fb, 'ok', registrado ? 'Pedido registrado. Abrindo a conversa com o autor para confirmar pagamento e envio.' : 'Abrindo a conversa com o autor para concluir o pedido.'); setTimeout(() => window.open(link, '_blank', 'noopener'), 700); }
     else feedback(fb, 'ok', 'Pedido registrado. O autor vai entrar em contato pelo celular informado para confirmar pagamento e envio.');
   });
 });
 
-function mostraPix({ total, frete, ref, pix, nome }){
+function mostraPix({ total, frete, ref, pix, nome, retirada }){
   const codigo = window.LivroPix.brcode({ chave: pix.chave, nome: pix.nome, cidade: pix.cidade, valor: total, txid: ref });
   let svg = '';
   try { const qr = window.qrcode(0, 'M'); qr.addData(codigo); qr.make(); svg = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch { /* sem QR, fica o copia e cola */ }
@@ -1236,7 +1277,7 @@ function mostraPix({ total, frete, ref, pix, nome }){
   box.innerHTML = `
     <span class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <h3>Pedido registrado</h3>
-    <p class="pv">${brl(total)}<small>${frete ? 'Livros + frete de ' + brl(frete) : 'Frete grátis'} · Pedido ${esc(ref)}</small></p>
+    <p class="pv">${brl(total)}<small>${retirada ? 'Retirada com o autor' : frete ? 'Livros + frete de ' + brl(frete) : 'Frete grátis'} · Pedido ${esc(ref)}</small></p>
     ${svg ? `<div class="qr" role="img" aria-label="QR Code do Pix no valor de ${brl(total)}">${svg}</div>` : ''}
     <ol class="passos-pix">
       <li><b>1</b>Abra o app do seu banco e escolha pagar com Pix.</li>
@@ -1248,7 +1289,7 @@ function mostraPix({ total, frete, ref, pix, nome }){
     <textarea id="pixCodigo" readonly>${esc(codigo)}</textarea>
     <button class="btn btn-primary" type="button" id="pixCopiar">Copiar código Pix</button>
     ${zap ? `<a class="btn btn-glass" href="${esc(zap)}" target="_blank" rel="noopener">Enviar comprovante ao autor</a>` : ''}
-    <p class="nota">Assim que o pagamento for confirmado, o autor dá andamento ao envio.</p>
+    <p class="nota">${retirada ? 'Assim que o pagamento for confirmado, o autor combina com você a retirada.' : 'Assim que o pagamento for confirmado, o autor dá andamento ao envio.'}</p>
     <button class="link" type="button" id="pixNovo">Fazer outro pedido</button>`;
   $('#pedidoCampos').hidden = true; box.hidden = false;
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1257,7 +1298,7 @@ function mostraPix({ total, frete, ref, pix, nome }){
     $('#pixCopiar').textContent = 'Código copiado';
     setTimeout(() => { const b = $('#pixCopiar'); if (b) b.textContent = 'Copiar código Pix'; }, 2500);
   };
-  $('#pixNovo').onclick = () => { box.hidden = true; box.innerHTML = ''; formPedido.reset(); atualizaResumo(); $('#pedidoCampos').hidden = false; $('#pNome').focus(); };
+  $('#pixNovo').onclick = () => { box.hidden = true; box.innerHTML = ''; formPedido.reset(); atualizaEntrega(); $('#pedidoCampos').hidden = false; $('#pNome').focus(); };
 }
 
 const formLead = $('#formLead'); limpaErro(formLead);
